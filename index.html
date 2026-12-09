@@ -133,6 +133,7 @@
     // 1. CONSTANTS, 10 PORTAL THEMES, DEFAULT SUBJECTS & QUESTION TYPES
     // =========================================================================
     const ADMIN_EMAIL = 'markthomas7878078@gmail.com';
+    const DEFAULT_ADMIN_PASSWORD = 'Asma@12345';
     const DB_NAME = 'HMPaperMakerStandaloneDB';
     const DB_VERSION = 1;
 
@@ -585,9 +586,10 @@
     // =========================================================================
     // 5. INITIALIZATION & CROSS-TAB / SAME-DEVICE AUTO SIGN-IN SYNC
     // =========================================================================
-    async function initApp() {
+  async function initApp() {
       state.themeId = await dbGet('themeId', 'royal-indigo');
       state.adminAccount = await dbGet('adminAccount', null);
+      await ensureDefaultAdminAccount();
       state.ownerAccessPolicy = await dbGet('ownerAccessPolicy', 'private');
       state.allowCustomSubjects = await dbGet('allowCustomSubjects', true);
       state.subjects = await dbGet('subjects', [...DEFAULT_SUBJECTS]);
@@ -883,6 +885,20 @@
         showToast('Signed in as Administrator.', 'success');
         navigate('admin-dashboard');
       }
+    }
+
+    async function ensureDefaultAdminAccount() {
+      if (state.adminAccount) return;
+
+      const salt = generateSaltHex();
+      const passwordHash = await hashPassword(DEFAULT_ADMIN_PASSWORD, salt);
+      state.adminAccount = {
+        email: ADMIN_EMAIL,
+        salt,
+        passwordHash,
+        createdAt: new Date().toISOString()
+      };
+      await dbSet('adminAccount', state.adminAccount);
     }
 
     // =========================================================================
