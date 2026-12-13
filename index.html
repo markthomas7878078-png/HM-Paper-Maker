@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>HM Software Solutions — Paper Maker</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -295,6 +295,92 @@
     }
 
     /* Dedicated A4 Print / Save-as-PDF Rules */
+    /* =====================================================================
+       MOBILE-FIRST RESPONSIVE OPTIMIZATIONS (Phones & Small Tablets)
+       ===================================================================== */
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* Prevent flex/grid children from forcing horizontal page overflow */
+    #app-container main,
+    #app-container section,
+    #app-container .flex > *,
+    #app-container .grid > * {
+      min-width: 0;
+    }
+
+    /* Hide scrollbar cleanly on horizontal pill bars while keeping swipe scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media (max-width: 640px) {
+      /* Prevent iOS Safari / mobile browsers from auto-zooming on input focus */
+      #app-container input[type="text"],
+      #app-container input[type="email"],
+      #app-container input[type="password"],
+      #app-container input[type="number"],
+      #app-container input[type="date"],
+      #app-container select,
+      #app-container textarea {
+        font-size: 16px !important;
+      }
+
+      /* Comfortable thumb-friendly tap targets */
+      #app-container button,
+      #app-container label.cursor-pointer {
+        min-height: 40px;
+      }
+
+      /* Compact header spacing for narrow phones */
+      .hm-header {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+      }
+
+      /* Tighter card padding on phones so content has breathing room */
+      .hm-card-white-gold,
+      .hm-card-navy-gold {
+        padding: 1rem !important;
+      }
+
+      .hm-feature-icon {
+        width: 38px;
+        height: 38px;
+      }
+
+      /* Fix A4 preview horizontal scroll so left edge is never clipped */
+      .a4-scroll-wrapper {
+        display: block !important;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 1rem;
+      }
+
+      .a4-scroll-wrapper #printable-a4-paper {
+        margin: 0;
+      }
+
+      /* Safe bottom spacing for toast notifications */
+      #toast-container {
+        bottom: max(1rem, env(safe-area-inset-bottom));
+      }
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -976,17 +1062,17 @@
     function renderPortalHeader() {
       const teacher = getCurrentTeacher();
       return `
-        <header class="hm-header px-4 sm:px-6 py-3 sticky top-0 z-30">
-          <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <button type="button" onclick="navigate('landing')" class="flex items-center gap-3 text-left group">
-              ${getHMLogoSVG('w-10 h-10 sm:w-11 sm:h-11')}
-              <div class="pl-2.5 border-l border-amber-300/35">
-                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-slate-200 leading-none">HM Software Solutions</div>
+        <header class="hm-header px-3 sm:px-6 py-2.5 sm:py-3 sticky top-0 z-30">
+          <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <button type="button" onclick="navigate('landing')" class="flex items-center gap-2 sm:gap-3 text-left group min-w-0">
+              ${getHMLogoSVG('w-9 h-9 sm:w-11 sm:h-11')}
+              <div class="pl-2 sm:pl-2.5 border-l border-amber-300/35 min-w-0">
+                <div class="text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.18em] text-slate-200 leading-none truncate">HM Software Solutions</div>
                 <div class="relative inline-block">
-                  <div class="font-brand-serif text-lg sm:text-xl font-extrabold leading-tight tracking-tight">
+                  <div class="font-brand-serif text-base sm:text-xl font-extrabold leading-tight tracking-tight">
                     <span class="text-white">Paper</span> <span class="hm-gold-text">Maker</span>
                   </div>
-                  <svg viewBox="0 0 140 10" class="w-28 h-2 -mt-0.5"><path d="M2,7 Q72,1 138,6" fill="none" stroke="#e6b849" stroke-width="2" stroke-linecap="round"/></svg>
+                  <svg viewBox="0 0 140 10" class="w-20 sm:w-28 h-2 -mt-0.5"><path d="M2,7 Q72,1 138,6" fill="none" stroke="#e6b849" stroke-width="2" stroke-linecap="round"/></svg>
                 </div>
               </div>
             </button>
@@ -1060,7 +1146,7 @@
                 </div>
 
                 <div class="relative inline-block">
-                  <h1 class="font-brand-serif text-5xl sm:text-6xl lg:text-[4.25rem] font-black tracking-tight leading-none">
+                  <h1 class="font-brand-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-black tracking-tight leading-none">
                     <span class="text-white">Paper</span> <span class="hm-gold-text">Maker</span>
                   </h1>
                   <svg viewBox="0 0 260 24" class="w-52 sm:w-64 h-6 mx-auto lg:ml-auto lg:mr-1 mt-1">
@@ -1103,7 +1189,7 @@
                   <div class="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-sky-400/15 blur-2xl"></div>
                   <div class="relative flex items-end justify-center gap-3 pt-3 pb-2">
                     <!-- Mini A4 Exam Paper Preview -->
-                    <div class="w-28 sm:w-32 bg-white text-slate-900 rounded-md p-2.5 shadow-2xl border border-amber-300/80 -rotate-3 shrink-0">
+                    <div class="w-24 sm:w-32 bg-white text-slate-900 rounded-md p-2 sm:p-2.5 shadow-2xl border border-amber-300/80 -rotate-3 shrink-0">
                       <div class="text-[9px] font-black text-center border-b border-slate-300 pb-1 text-[#091b4c]">Exam Paper</div>
                       <div class="space-y-1.5 mt-2">
                         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-slate-500 inline-block"></span><span class="h-1.5 flex-1 bg-slate-300 rounded"></span></div>
@@ -1131,9 +1217,9 @@
             <!-- Portal Choice Cards (White Admin Card + Royal Blue Teacher Card) -->
             <section class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               <!-- Admin Portal Card -->
-              <button type="button" onclick="openAdminEntry()" class="group text-left hm-card-white-gold rounded-2xl p-6 transition hover:-translate-y-1 flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
-                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 flex items-center justify-center shrink-0 shadow-inner">
-                  <svg class="w-11 h-11 text-[#0f2c7a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <button type="button" onclick="openAdminEntry()" class="group text-left hm-card-white-gold rounded-2xl p-4 sm:p-6 transition hover:-translate-y-1 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full">
+                <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 flex items-center justify-center shrink-0 shadow-inner">
+                  <svg class="w-8 h-8 sm:w-11 sm:h-11 text-[#0f2c7a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                   </svg>
                 </div>
@@ -1154,9 +1240,9 @@
               </button>
 
               <!-- Teacher Portal Card -->
-              <button type="button" onclick="openTeacherEntry()" class="group text-left hm-card-navy-gold rounded-2xl p-6 transition hover:-translate-y-1 flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
-                <div class="w-20 h-20 rounded-2xl bg-white/10 border border-amber-300/45 flex items-center justify-center shrink-0">
-                  <svg class="w-11 h-11 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <button type="button" onclick="openTeacherEntry()" class="group text-left hm-card-navy-gold rounded-2xl p-4 sm:p-6 transition hover:-translate-y-1 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full">
+                <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-white/10 border border-amber-300/45 flex items-center justify-center shrink-0">
+                  <svg class="w-8 h-8 sm:w-11 sm:h-11 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                   </svg>
                 </div>
@@ -1415,7 +1501,7 @@
           </div>
 
           <!-- Navigation Tabs -->
-          <div class="flex flex-wrap gap-2">
+          <div class="flex sm:flex-wrap gap-2 overflow-x-auto pb-1 no-scrollbar">
             ${[
               { id: 'teachers', label: `Teachers & Requests (${state.teachers.length})` },
               { id: 'subjects', label: 'Subjects' },
@@ -1423,7 +1509,7 @@
               { id: 'themes', label: '10 Portal Themes' },
               { id: 'policy', label: 'Privacy & Production Info' }
             ].map((t) => `
-              <button type="button" onclick="setAdminTab('${t.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${state.adminTab === t.id ? theme.primaryBtn : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">
+              <button type="button" onclick="setAdminTab('${t.id}')" class="px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition ${state.adminTab === t.id ? theme.primaryBtn : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">
                 ${t.label}
               </button>
             `).join('')}
@@ -1517,10 +1603,10 @@
                   Allow teachers to enter custom subjects ("Other")
                 </label>
               </div>
-              <form onsubmit="addAdminSubject(event)" class="flex gap-2">
+              <form onsubmit="addAdminSubject(event)" class="flex flex-col sm:flex-row gap-2">
                 <input type="text" id="new-subject-input" required placeholder="Add new subject (e.g., Physics, Biology)"
                   class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-                <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold ${theme.primaryBtn}">Add Subject</button>
+                <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 ${theme.primaryBtn}">Add Subject</button>
               </form>
               <div class="divide-y divide-slate-100">
                 ${state.subjects.map((s) => `
@@ -2377,12 +2463,12 @@
             </div>
           </div>
 
-          <div class="max-w-5xl mx-auto grid grid-cols-5 gap-1.5">
+          <div class="max-w-5xl mx-auto flex sm:grid sm:grid-cols-5 gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             ${steps.map((s) => {
               const isCurrent = s.num === state.wizardStep;
               const isDone = s.num < state.wizardStep;
               return `
-                <button type="button" onclick="jumpToWizardStep(${s.num})" class="py-2 px-1 rounded-xl text-center border transition ${isCurrent ? `${theme.primaryBtn} border-transparent shadow-sm` : isDone ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-500'}">
+                <button type="button" onclick="jumpToWizardStep(${s.num})" class="min-w-[78px] flex-1 shrink-0 sm:min-w-0 py-2 px-2 sm:px-1 rounded-xl text-center border transition ${isCurrent ? `${theme.primaryBtn} border-transparent shadow-sm` : isDone ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-500'}">
                   <div class="text-[10px] uppercase opacity-80">Step ${s.num}</div>
                   <div class="text-xs font-bold truncate">${s.label}</div>
                 </button>
@@ -2548,7 +2634,7 @@
                 <div>
                   <label class="block text-xs font-bold text-slate-600 mb-1">Fixed Target Total Marks</label>
                   <input type="number" min="1" value="${paper.details.manualTotalMarks}" oninput="updatePaperDetail('manualTotalMarks', Number(this.value))"
-                    class="w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+                    class="w-full sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
                 </div>
               ` : ''}
             </div>
@@ -2847,7 +2933,7 @@
                 <p class="text-xs text-slate-500">Write questions manually or attach textbook/handwritten photos for side-by-side reference.</p>
               </div>
 
-              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 shrink-0">
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 w-full sm:w-auto shrink-0">
                 <button type="button" onclick="setQuestionEntryMode('manual')" class="px-3 py-2 rounded-lg text-xs font-bold ${state.questionEntryMode === 'manual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">
                   Write Manually
                 </button>
@@ -3758,12 +3844,12 @@
               </div>
 
               <!-- Instant Format 1 / Format 2 Toggle -->
-              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
-                <button type="button" onclick="selectPaperFormat('format1')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${selectedFormat === 'format1' ? `${theme.primaryBtn} shadow-sm` : 'text-slate-700 hover:text-slate-900'}">
+              <div class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto gap-1">
+                <button type="button" onclick="selectPaperFormat('format1')" class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${selectedFormat === 'format1' ? `${theme.primaryBtn} shadow-sm` : 'text-slate-700 hover:text-slate-900'}">
                   Format 1 (Classic)
                 </button>
-                <button type="button" onclick="selectPaperFormat('format2')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${selectedFormat === 'format2' ? `${theme.primaryBtn} shadow-sm` : 'text-slate-700 hover:text-slate-900'}">
-                  Format 2 (Compact Border)
+                <button type="button" onclick="selectPaperFormat('format2')" class="px-3 sm:px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${selectedFormat === 'format2' ? `${theme.primaryBtn} shadow-sm` : 'text-slate-700 hover:text-slate-900'}">
+                  Format 2 (Compact)
                 </button>
               </div>
             </div>
@@ -3801,8 +3887,13 @@
             </div>
           </div>
 
+          <!-- Mobile swipe hint for full A4 sheet -->
+          <div class="sm:hidden text-center text-[11px] font-semibold text-amber-200/90 bg-slate-900/60 border border-amber-400/35 rounded-xl px-3 py-2">
+            Swipe left or right on the exam paper below to inspect the full A4 layout.
+          </div>
+
           <!-- A4 PORTRAIT PRINTABLE SHEET -->
-          <div class="a4-scroll-wrapper pb-6 flex justify-center">
+          <div class="a4-scroll-wrapper pb-6 flex justify-start lg:justify-center">
             ${sheetHTML}
           </div>
 
