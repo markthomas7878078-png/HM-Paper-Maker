@@ -6,14 +6,223 @@
   <title>HM Software Solutions — Paper Maker</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter (UI), Noto Nastaliq Urdu (Urdu RTL), Amiri (Arabic RTL) -->
+  <!-- Google Fonts: Playfair Display (Luxury Serif Brand), Inter (UI), Noto Nastaliq Urdu (Urdu RTL), Amiri (Arabic RTL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
 
   <style>
+    :root {
+      --hm-navy-deep: #040b24;
+      --hm-navy-mid: #091b4c;
+      --hm-royal: #12337d;
+      --hm-gold-light: #fbe296;
+      --hm-gold-mid: #e6b849;
+      --hm-gold-deep: #b88725;
+      --hm-gold-border: rgba(230, 184, 73, 0.78);
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--hm-navy-deep) !important;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Hide Demo Mode, Saved on this device, and Viewport Switcher bar (DOM preserved for script safety) */
+    #top-utility-bar {
+      display: none !important;
+    }
+
+    /* Royal Navy & Glowing Gold Canvas */
+    #app-shell-outer {
+      position: relative;
+      background:
+        radial-gradient(ellipse 68% 55% at 15% 18%, rgba(28, 78, 179, 0.44), transparent 65%),
+        radial-gradient(ellipse 60% 50% at 88% 22%, rgba(22, 65, 160, 0.50), transparent 64%),
+        radial-gradient(ellipse 52% 45% at 50% 92%, rgba(16, 48, 122, 0.48), transparent 70%),
+        linear-gradient(155deg, #03091f 0%, #07163e 45%, #0a2057 78%, #040c27 100%) !important;
+    }
+
+    #app-container {
+      background: transparent !important;
+      min-height: 100vh !important;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hm-bg-waves {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Brand Serif Typography & Metallic Gold Gradient */
+    .font-brand-serif {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    .hm-gold-text {
+      background: linear-gradient(180deg, #fff3c4 0%, #f5c84c 48%, #c99228 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Luxury Header Bar */
+    .hm-header {
+      background: linear-gradient(180deg, rgba(4, 12, 36, 0.97) 0%, rgba(8, 22, 60, 0.93) 100%) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid rgba(230, 184, 73, 0.72) !important;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(251, 226, 150, 0.28);
+    }
+
+    .hm-nav-pill-group {
+      background: rgba(5, 14, 40, 0.75);
+      border: 1px solid rgba(230, 184, 73, 0.58);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Signature Portal Cards */
+    .hm-card-white-gold {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%) !important;
+      color: #0f172a !important;
+      border: 2px solid #dfba58 !important;
+      box-shadow:
+        0 20px 50px rgba(2, 8, 28, 0.56),
+        0 0 0 1px rgba(255, 241, 186, 0.45) inset,
+        0 0 26px rgba(230, 184, 73, 0.16);
+    }
+
+    .hm-card-navy-gold {
+      background: linear-gradient(145deg, #0e2c7c 0%, #091d56 54%, #061238 100%) !important;
+      color: #ffffff !important;
+      border: 2px solid #dfba58 !important;
+      box-shadow:
+        0 20px 50px rgba(2, 8, 28, 0.62),
+        0 0 0 1px rgba(255, 241, 186, 0.22) inset,
+        0 0 28px rgba(37, 99, 235, 0.24);
+    }
+
+    /* Signature Metallic Gold & Navy-Gold Buttons */
+    .hm-btn-gold {
+      background: linear-gradient(180deg, #fce28b 0%, #eab942 52%, #ca9322 100%) !important;
+      color: #081436 !important;
+      border: 1px solid #fff2bf !important;
+      box-shadow: 0 6px 18px rgba(230, 184, 73, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.2s ease;
+    }
+    .hm-btn-gold:hover {
+      background: linear-gradient(180deg, #ffeca6 0%, #f3c654 52%, #d8a22f 100%) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(230, 184, 73, 0.50);
+    }
+
+    .hm-btn-navy-gold {
+      background: linear-gradient(180deg, rgba(13, 34, 92, 0.94) 0%, rgba(6, 17, 48, 0.97) 100%) !important;
+      color: #fbe296 !important;
+      border: 1.5px solid rgba(230, 184, 73, 0.74) !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s ease;
+    }
+    .hm-btn-navy-gold:hover {
+      background: linear-gradient(180deg, rgba(20, 48, 122, 0.98) 0%, rgba(9, 24, 68, 0.98) 100%) !important;
+      border-color: #fbe296 !important;
+      color: #ffffff !important;
+      transform: translateY(-1px);
+    }
+
+    /* Warm Gold-Tinted Form Inputs (excluded inside printable A4 sheet) */
+    .hm-input,
+    #app-container input[type="text"],
+    #app-container input[type="email"],
+    #app-container input[type="password"],
+    #app-container input[type="number"],
+    #app-container input[type="date"],
+    #app-container select,
+    #app-container textarea {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #d9be76 !important;
+      border-radius: 0.75rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #app-container input:focus,
+    #app-container select:focus,
+    #app-container textarea:focus {
+      outline: none !important;
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), 0 0 0 1px rgba(230, 184, 73, 0.55) !important;
+    }
+
+    /* Cohesive Global Styling for Admin, Teacher Auth, Dashboard & Wizard Screens */
+    #app-container main > div.bg-white,
+    #app-container main .bg-white.rounded-2xl,
+    #app-container main .bg-white.rounded-xl {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%) !important;
+      color: #0f172a;
+      border: 1.75px solid #dfba58 !important;
+      box-shadow: 0 18px 42px rgba(2, 8, 28, 0.44), 0 0 18px rgba(230, 184, 73, 0.12) !important;
+    }
+
+    /* Paper Wizard Top Progress Bar */
+    #app-container > div.bg-white.border-b {
+      background: linear-gradient(180deg, rgba(8, 22, 60, 0.94) 0%, rgba(5, 14, 42, 0.96) 100%) !important;
+      border-bottom: 1.5px solid rgba(230, 184, 73, 0.62) !important;
+      color: #f8fafc !important;
+    }
+    #app-container > div.bg-white.border-b .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    #app-container > div.bg-white.border-b .text-slate-900 {
+      color: #fbe296 !important;
+    }
+    #app-container > div.bg-white.border-b button.border-slate-300,
+    #app-container > div.bg-white.border-b button.bg-slate-100 {
+      background: rgba(15, 36, 92, 0.85) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(230, 184, 73, 0.55) !important;
+    }
+    #app-container > div.bg-white.border-b button.text-rose-600 {
+      color: #fda4af !important;
+    }
+    #app-container > div.bg-white.border-b button.text-rose-600:hover {
+      background: rgba(244, 63, 94, 0.16) !important;
+    }
+    #app-container > div.bg-white.border-b button.bg-slate-50 {
+      background: rgba(10, 26, 68, 0.72) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(230, 184, 73, 0.35) !important;
+    }
+
+    /* Step 5 Bottom Back Button on Dark Canvas */
+    #app-container main button.bg-white.border-slate-300,
+    #app-container > div button.bg-white.border-slate-300 {
+      color: #0f172a;
+      border-color: #dfba58 !important;
+    }
+
+    /* Feature Circle Icons on Landing Page */
+    .hm-feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 1.5px solid #e6b849;
+      background: radial-gradient(circle at 30% 30%, rgba(25, 56, 136, 0.88), rgba(5, 14, 40, 0.96));
+      color: #f6ce63;
+      box-shadow: 0 0 18px rgba(230, 184, 73, 0.26);
+    }
+
+    .hm-gold-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(230, 184, 73, 0.8) 25%, rgba(251, 226, 150, 0.95) 50%, rgba(230, 184, 73, 0.8) 75%, transparent 100%);
     }
 
     /* Language-specific typography blocks for exam paper */
@@ -29,17 +238,47 @@
       line-height: 1.9;
     }
 
-    /* A4 Preview Container Styling */
+    /* Format 1: Classic A4 Preview Container Styling (Strictly Black on White) */
     .a4-sheet {
       width: 210mm;
       min-height: 297mm;
-      background: #ffffff;
-      color: #000000;
+      background: #ffffff !important;
+      color: #000000 !important;
       padding: 14mm 15mm;
       box-sizing: border-box;
       position: relative;
-      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(230, 184, 73, 0.58);
       border: 1px solid #cbd5e1;
+    }
+
+    /* Format 2: Compact Bordered Board-Style A4 Sheet (Strictly Black on White) */
+    .a4-sheet-compact {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 6mm 7mm;
+      box-sizing: border-box;
+      position: relative;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(230, 184, 73, 0.58);
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Protect all printable A4 exam paper elements from portal theme overrides */
+    #printable-a4-paper,
+    #printable-a4-paper * {
+      box-shadow: none;
+    }
+
+    .compact-outer-frame {
+      border: 1.25px solid #000000;
+      padding: 4.5mm 5.5mm;
+      min-height: 284mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
     }
 
     @media (max-width: 820px) {
@@ -59,7 +298,11 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm 14mm;
+        margin: 10mm 12mm;
+      }
+      body.print-compact-mode @page {
+        size: A4 portrait;
+        margin: 5mm 6mm;
       }
       html, body {
         background: #ffffff !important;
@@ -86,10 +329,55 @@
         background: #ffffff !important;
         color: #000000 !important;
       }
+      #printable-a4-paper .compact-outer-frame {
+        min-height: 284mm !important;
+      }
     }
   </style>
+  <style id="dynamic-print-page-style"></style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
+
+  <!-- Decorative Fixed Glowing Gold Waves & Starlight Backdrop -->
+  <div class="hm-bg-waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none" class="w-full h-full opacity-95">
+      <defs>
+        <linearGradient id="goldWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#c99228" stop-opacity="0"/>
+          <stop offset="35%" stop-color="#f7d36b" stop-opacity="0.58"/>
+          <stop offset="65%" stop-color="#fff0b5" stop-opacity="0.78"/>
+          <stop offset="100%" stop-color="#c99228" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="goldWave2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f5c84c" stop-opacity="0.45"/>
+          <stop offset="50%" stop-color="#ffe79e" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="softGlow">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- Sweeping Golden Light Ribbons -->
+      <path d="M-120,255 C240,415 520,105 920,235 C1180,320 1340,175 1560,60" fill="none" stroke="url(#goldWave1)" stroke-width="2.6" filter="url(#softGlow)" opacity="0.78"/>
+      <path d="M-80,685 C260,525 580,825 980,675 C1240,575 1380,645 1540,565" fill="none" stroke="url(#goldWave1)" stroke-width="3.0" filter="url(#softGlow)" opacity="0.70"/>
+      <path d="M-60,725 C220,615 420,865 760,825 C1100,785 1280,865 1520,765" fill="none" stroke="url(#goldWave2)" stroke-width="18" opacity="0.28"/>
+      <path d="M980,-40 C1120,160 1280,220 1520,160" fill="none" stroke="url(#goldWave1)" stroke-width="2.3" filter="url(#softGlow)" opacity="0.82"/>
+      <path d="M-40,420 C160,480 280,580 420,720" fill="none" stroke="url(#goldWave1)" stroke-width="1.6" opacity="0.45"/>
+      <!-- Ambient Bokeh & Gold Sparkles -->
+      <circle cx="160" cy="760" r="34" fill="#e6b849" opacity="0.06"/>
+      <circle cx="1310" cy="640" r="46" fill="#38bdf8" opacity="0.06"/>
+      <circle cx="1180" cy="210" r="24" fill="#fbe296" opacity="0.08"/>
+      <circle cx="240" cy="210" r="3" fill="#fff0b5" opacity="0.78"/>
+      <circle cx="1240" cy="140" r="2.5" fill="#fff0b5" opacity="0.82"/>
+      <circle cx="1110" cy="390" r="2" fill="#fbe296" opacity="0.65"/>
+      <circle cx="190" cy="540" r="2.5" fill="#fbe296" opacity="0.62"/>
+      <circle cx="1340" cy="490" r="3" fill="#fff0b5" opacity="0.58"/>
+    </svg>
+  </div>
 
   <!-- Top Viewport Simulator & Offline Status Bar -->
   <div id="top-utility-bar" class="bg-slate-900 text-slate-200 text-xs px-3 py-2 border-b border-slate-800 sticky top-0 z-50">
@@ -140,13 +428,13 @@
     const PORTAL_THEMES = [
       {
         id: 'royal-indigo',
-        name: '1. Royal Indigo',
-        gradient: 'from-indigo-600 via-indigo-700 to-purple-800',
-        primaryBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
-        softBg: 'bg-indigo-50 border-indigo-200 text-indigo-900',
-        badge: 'bg-indigo-100 text-indigo-800',
-        ring: 'focus:ring-indigo-500 border-indigo-500',
-        swatch: 'bg-gradient-to-r from-indigo-600 to-purple-700'
+        name: '1. Royal Navy & Gold',
+        gradient: 'from-[#0e2c7c] via-[#091d56] to-[#050f33]',
+        primaryBtn: 'hm-btn-gold font-extrabold',
+        softBg: 'bg-amber-50/95 border-amber-400 text-slate-900',
+        badge: 'bg-indigo-100 text-indigo-900 border border-amber-400/55',
+        ring: 'focus:ring-blue-500 border-amber-400',
+        swatch: 'bg-gradient-to-r from-[#091b4c] via-[#12337d] to-[#e6b849]'
       },
       {
         id: 'emerald-academy',
@@ -279,17 +567,26 @@
         fontClass: 'font-paper-en',
         objective: 'SECTION I — OBJECTIVE',
         subjective: 'SECTION II — SUBJECTIVE',
+        secA: 'SECTION — A (OBJECTIVE TYPE)',
+        secB: 'SECTION — B (SUBJECTIVE TYPE)',
+        secC: 'SECTION — C (LONG QUESTIONS)',
         nameLabel: 'Name:',
+        studentNameLabel: 'Student Name:',
         rollLabel: 'Roll No.:',
+        sectionLabel: 'Section:',
+        dateLabel: 'Date:',
+        marksObtainedLabel: 'Marks Obtained:',
         subjectLabel: 'Paper/Subject:',
         timeLabel: 'Time Allowed:',
         marksLabel: 'Total Marks:',
         teacherLabel: 'Teacher Name:',
+        noteLabel: 'Note:',
         madeBy: 'Made by',
+        preparedBy: 'Prepared by:',
         checkedBy: 'Checked by: Signature __________________',
         recheckedBy: 'Rechecked by: Signature __________________',
         typePrompts: {
-          mcq: 'Choose the correct option.',
+          mcq: 'Choose the correct answer.',
           short: 'Write short answers to the following questions.',
           long: 'Write detailed answers to the following questions.',
           fill_blanks: 'Fill in the blanks with suitable words.',
@@ -313,13 +610,22 @@
         fontClass: 'font-paper-ur',
         objective: 'حصہ اول — معروضی (OBJECTIVE)',
         subjective: 'حصہ دوم — انشائیہ (SUBJECTIVE)',
+        secA: 'حصہ اول — معروضی (SECTION — A)',
+        secB: 'حصہ دوم — مختصر سوالات (SECTION — B)',
+        secC: 'حصہ سوم — تفصیلی سوالات (SECTION — C)',
         nameLabel: 'نام طالب علم:',
+        studentNameLabel: 'نام طالب علم:',
         rollLabel: 'رول نمبر:',
+        sectionLabel: 'سیکشن:',
+        dateLabel: 'تاریخ:',
+        marksObtainedLabel: 'حاصل کردہ نمبر:',
         subjectLabel: 'مضمون:',
         timeLabel: 'کل وقت:',
         marksLabel: 'کل نمبر:',
         teacherLabel: 'نام استاد:',
+        noteLabel: 'ہدایات:',
         madeBy: 'تیار کردہ:',
+        preparedBy: 'تیار کردہ:',
         checkedBy: 'چیک کردہ: دستخط __________________',
         recheckedBy: 'دوبارہ چیک کردہ: دستخط __________________',
         typePrompts: {
@@ -347,13 +653,22 @@
         fontClass: 'font-paper-ar',
         objective: 'القسم الأول — الأسئلة الموضوعية',
         subjective: 'القسم الثاني — الأسئلة المقالية',
+        secA: 'القسم الأول — الأسئلة الموضوعية',
+        secB: 'القسم الثاني — الأسئلة القصيرة',
+        secC: 'القسم الثالث — الأسئلة المقالية',
         nameLabel: 'اسم الطالب:',
+        studentNameLabel: 'اسم الطالب:',
         rollLabel: 'رقم الجلوس:',
+        sectionLabel: 'الشعبة:',
+        dateLabel: 'التاريخ:',
+        marksObtainedLabel: 'الدرجة المستحقة:',
         subjectLabel: 'المادة:',
         timeLabel: 'الزمن المقرر:',
         marksLabel: 'الدرجة الكلية:',
         teacherLabel: 'اسم المعلم:',
+        noteLabel: 'ملاحظة:',
         madeBy: 'إعداد المعلم:',
+        preparedBy: 'إعداد المعلم:',
         checkedBy: 'راجعه: التوقيع __________________',
         recheckedBy: 'دققه: التوقيع __________________',
         typePrompts: {
@@ -386,24 +701,29 @@
         <svg viewBox="0 0 120 120" class="${sizeClass} shrink-0 select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HM Software Solutions Logo">
           <defs>
             <linearGradient id="hmHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#1e1b4b"/>
-              <stop offset="50%" stop-color="#312e81"/>
-              <stop offset="100%" stop-color="#0f172a"/>
+              <stop offset="0%" stop-color="#0b1f54"/>
+              <stop offset="50%" stop-color="#133380"/>
+              <stop offset="100%" stop-color="#040c27"/>
             </linearGradient>
-            <linearGradient id="hmAccentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="hmAccentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#818cf8"/>
+              <stop offset="52%" stop-color="#fbe296"/>
+              <stop offset="100%" stop-color="#d4a02c"/>
+            </linearGradient>
+            <linearGradient id="hmBlueShine" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
             </linearGradient>
           </defs>
           <!-- Outer Hexagon Emblem -->
-          <polygon points="60,5 110,33 110,87 60,115 10,87 10,33" fill="url(#hmHexGrad)" stroke="url(#hmAccentGrad)" stroke-width="4"/>
-          <polygon points="60,13 102,37 102,83 60,107 18,83 18,37" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
+          <polygon points="60,5 110,33 110,87 60,115 10,87 10,33" fill="url(#hmHexGrad)" stroke="url(#hmAccentGrad)" stroke-width="4.2"/>
+          <polygon points="60,13 102,37 102,83 60,107 18,83 18,37" fill="none" stroke="#fbe296" stroke-opacity="0.28" stroke-width="1.4"/>
           <!-- Bold HM Monogram -->
-          <path d="M28 40 H37 V54 H49 V40 H58 V76 H49 V62 H37 V76 H28 Z" fill="#ffffff"/>
-          <path d="M64 40 H73 L79.5 55 L86 40 H95 V76 H86.5 V54.5 L79.5 69 L72.5 54.5 V76 H64 Z" fill="#38bdf8"/>
-          <!-- Subtle Software Solutions Bar -->
-          <rect x="28" y="81" width="67" height="3.5" rx="1.75" fill="url(#hmAccentGrad)"/>
-          <text x="60" y="94" text-anchor="middle" fill="#e2e8f0" font-family="Inter, Arial, sans-serif" font-size="7.2" font-weight="800" letter-spacing="0.9">HM SOFTWARE</text>
+          <path d="M27 38 H36.5 V53 H49 V38 H58.5 V75 H49 V61 H36.5 V75 H27 Z" fill="#ffffff"/>
+          <path d="M64 38 H73 L79.5 53.5 L86 38 H95 V75 H86.5 V53 L79.5 68 L72.5 53 V75 H64 Z" fill="url(#hmBlueShine)"/>
+          <!-- Metallic Gold Bar -->
+          <rect x="27" y="80" width="68" height="3.2" rx="1.6" fill="url(#hmAccentGrad)"/>
+          <text x="60" y="94" text-anchor="middle" fill="#fbe296" font-family="Inter, Arial, sans-serif" font-size="7.2" font-weight="800" letter-spacing="0.95">HM SOFTWARE</text>
         </svg>
       `;
     }
@@ -483,6 +803,23 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    function toRoman(num) {
+      const map = [
+        [1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'],
+        [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'],
+        [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']
+      ];
+      let n = Math.max(1, Math.floor(num));
+      let res = '';
+      for (const [val, sym] of map) {
+        while (n >= val) {
+          res += sym;
+          n -= val;
+        }
+      }
+      return res;
     }
 
     // =========================================================================
@@ -586,7 +923,7 @@
     // =========================================================================
     // 5. INITIALIZATION & CROSS-TAB / SAME-DEVICE AUTO SIGN-IN SYNC
     // =========================================================================
-  async function initApp() {
+    async function initApp() {
       state.themeId = await dbGet('themeId', 'royal-indigo');
       state.adminAccount = await dbGet('adminAccount', null);
       await ensureDefaultAdminAccount();
@@ -637,35 +974,57 @@
     // 6. SHARED HEADER COMPONENT
     // =========================================================================
     function renderPortalHeader() {
-      const theme = getActiveTheme();
       const teacher = getCurrentTeacher();
       return `
-        <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30 shadow-sm">
+        <header class="hm-header px-4 sm:px-6 py-3 sticky top-0 z-30">
           <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
             <button type="button" onclick="navigate('landing')" class="flex items-center gap-3 text-left group">
               ${getHMLogoSVG('w-10 h-10 sm:w-11 sm:h-11')}
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-none">HM Software Solutions</div>
-                <div class="text-base sm:text-lg font-black text-slate-900 leading-tight group-hover:underline">Paper Maker</div>
+              <div class="pl-2.5 border-l border-amber-300/35">
+                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-slate-200 leading-none">HM Software Solutions</div>
+                <div class="relative inline-block">
+                  <div class="font-brand-serif text-lg sm:text-xl font-extrabold leading-tight tracking-tight">
+                    <span class="text-white">Paper</span> <span class="hm-gold-text">Maker</span>
+                  </div>
+                  <svg viewBox="0 0 140 10" class="w-28 h-2 -mt-0.5"><path d="M2,7 Q72,1 138,6" fill="none" stroke="#e6b849" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
               </div>
             </button>
 
-            <div class="flex items-center gap-2">
-              ${state.isAdminLoggedIn ? `
-                <button type="button" onclick="navigate('admin-dashboard')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${theme.softBg}">
-                  Admin Panel
+            <div class="flex items-center gap-2 sm:gap-3">
+              <nav class="hidden md:flex items-center gap-1 px-2 py-1 rounded-full hm-nav-pill-group text-xs font-semibold">
+                <button type="button" onclick="navigate('landing')" class="px-3.5 py-1.5 rounded-full transition ${state.route === 'landing' ? 'bg-amber-400/20 text-amber-200' : 'text-slate-200 hover:text-amber-200'}">
+                  Home
                 </button>
-              ` : ''}
-              ${teacher ? `
-                <button type="button" onclick="navigate('teacher-dashboard')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${theme.softBg}">
-                  Teacher Hub
+                <a href="#portal-features" onclick="if(state.route!=='landing') navigate('landing');" class="px-3.5 py-1.5 rounded-full text-slate-200 hover:text-amber-200 transition">
+                  Features
+                </a>
+                ${state.isAdminLoggedIn ? `
+                  <button type="button" onclick="navigate('admin-dashboard')" class="px-3.5 py-1.5 rounded-full transition ${state.route === 'admin-dashboard' ? 'bg-amber-400/20 text-amber-200' : 'text-amber-200 hover:bg-amber-400/15'}">
+                    Admin Panel
+                  </button>
+                ` : ''}
+                ${teacher ? `
+                  <button type="button" onclick="navigate('teacher-dashboard')" class="px-3.5 py-1.5 rounded-full transition ${state.route === 'teacher-dashboard' ? 'bg-amber-400/20 text-amber-200' : 'text-amber-200 hover:bg-amber-400/15'}">
+                    Teacher Hub
+                  </button>
+                ` : ''}
+              </nav>
+
+              ${state.isAdminLoggedIn && state.route !== 'admin-dashboard' ? `
+                <button type="button" onclick="navigate('admin-dashboard')" class="md:hidden hm-btn-navy-gold px-3 py-1.5 rounded-full text-xs font-bold">
+                  Admin
                 </button>
               ` : ''}
               ${state.route !== 'landing' ? `
-                <button type="button" onclick="navigate('landing')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+                <button type="button" onclick="navigate('landing')" class="hm-btn-navy-gold px-3.5 py-1.5 rounded-full text-xs font-bold">
                   Home
                 </button>
-              ` : ''}
+              ` : `
+                <button type="button" onclick="openTeacherEntry()" class="hm-btn-navy-gold px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
+                  <span>${teacher ? 'Teacher Hub' : 'Login'}</span>
+                </button>
+              `}
             </div>
           </div>
         </header>
@@ -685,74 +1044,169 @@
     // 7. LANDING PAGE
     // =========================================================================
     function renderLandingPage() {
-      const theme = getActiveTheme();
       const pendingCount = state.teachers.filter((t) => t.status === 'Pending').length;
 
       return `
         ${renderPortalHeader()}
-        <main class="flex-1 flex flex-col justify-between p-4 sm:p-8 max-w-5xl mx-auto w-full">
-          <div class="my-auto py-6 sm:py-10 space-y-8">
-            <!-- Hero Branding -->
-            <div class="text-center space-y-4 max-w-2xl mx-auto">
-              <div class="inline-flex flex-col items-center">
-                <div class="p-3 rounded-3xl bg-white shadow-lg border border-slate-200 mb-3">
-                  ${getHMLogoSVG('w-20 h-20 sm:w-24 sm:h-24')}
+        <main class="flex-1 flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-6 sm:py-10 max-w-6xl mx-auto w-full">
+          <div class="space-y-8 sm:space-y-10">
+            <!-- Hero Section -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2">
+              <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                <div class="inline-flex items-center gap-3 text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-amber-200">
+                  <span class="hidden sm:inline-block w-10 h-[1.5px] bg-gradient-to-r from-transparent to-amber-400"></span>
+                  <span>Create &bull; Print &bull; Excel</span>
+                  <span class="hidden sm:inline-block w-10 h-[1.5px] bg-gradient-to-l from-transparent to-amber-400"></span>
                 </div>
-                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">HM Software Solutions</span>
-                <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mt-1">Paper Maker</h1>
-              </div>
-              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Create print-ready A4 school &amp; academy exam papers in <strong>English</strong>, <strong>Urdu (Nastaliq RTL)</strong>, and <strong>Arabic (RTL)</strong> with automated marks calculation, PDF &amp; Word export, and administrator teacher access control.
-              </p>
-            </div>
 
-            <!-- Portal Choice Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto">
-              <!-- Admin Portal Card -->
-              <button type="button" onclick="openAdminEntry()" class="group text-left bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-400 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[180px]">
-                <div class="space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-lg">
-                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </span>
-                    ${pendingCount > 0 ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">${pendingCount} Pending Request${pendingCount > 1 ? 's' : ''}</span>` : ''}
-                  </div>
-                  <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Admin Portal</h2>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
-                      Review and approve teacher requests, suspend or revoke access, manage subjects &amp; question types, and set portal themes.
-                    </p>
-                  </div>
+                <div class="relative inline-block">
+                  <h1 class="font-brand-serif text-5xl sm:text-6xl lg:text-[4.25rem] font-black tracking-tight leading-none">
+                    <span class="text-white">Paper</span> <span class="hm-gold-text">Maker</span>
+                  </h1>
+                  <svg viewBox="0 0 260 24" class="w-52 sm:w-64 h-6 mx-auto lg:ml-auto lg:mr-1 mt-1">
+                    <defs>
+                      <linearGradient id="heroSwoosh" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#c99228"/>
+                        <stop offset="50%" stop-color="#fff0b5"/>
+                        <stop offset="100%" stop-color="#e6b849"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M12,18 Q130,3 248,13" fill="none" stroke="url(#heroSwoosh)" stroke-width="3.6" stroke-linecap="round"/>
+                    <circle cx="248" cy="8" r="2.6" fill="#fff0b5"/>
+                    <circle cx="236" cy="18" r="1.8" fill="#fbe296"/>
+                  </svg>
                 </div>
-                <div class="pt-4 text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  Enter Admin Portal &rarr;
+
+                <p class="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                  Create print-ready A4 school &amp; academy exam papers in
+                  <strong class="text-amber-300 font-bold">English</strong>,
+                  <strong class="text-amber-300 font-bold">Urdu (Nastaliq RTL)</strong>, and
+                  <strong class="text-amber-300 font-bold">Arabic (RTL)</strong>
+                  with two selectable paper formats (Classic Boxed &amp; Compact Board Layout), automated marks calculation, and PDF &amp; Word export.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                  <button type="button" onclick="openTeacherEntry()" class="hm-btn-gold px-7 py-3 rounded-full text-sm font-extrabold flex items-center gap-2">
+                    <span>Get Started</span>
+                    <span>&rarr;</span>
+                  </button>
+                  <button type="button" onclick="openAdminEntry()" class="hm-btn-navy-gold px-6 py-3 rounded-full text-sm font-bold flex items-center gap-2">
+                    <span>Admin Portal</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Visual Showcase (Pure SVG/CSS Branded Laptop + A4 Exam Paper) -->
+              <div class="lg:col-span-5 flex justify-center">
+                <div class="relative w-full max-w-md p-5 rounded-3xl hm-card-navy-gold overflow-hidden">
+                  <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div>
+                  <div class="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-sky-400/15 blur-2xl"></div>
+                  <div class="relative flex items-end justify-center gap-3 pt-3 pb-2">
+                    <!-- Mini A4 Exam Paper Preview -->
+                    <div class="w-28 sm:w-32 bg-white text-slate-900 rounded-md p-2.5 shadow-2xl border border-amber-300/80 -rotate-3 shrink-0">
+                      <div class="text-[9px] font-black text-center border-b border-slate-300 pb-1 text-[#091b4c]">Exam Paper</div>
+                      <div class="space-y-1.5 mt-2">
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-slate-500 inline-block"></span><span class="h-1.5 flex-1 bg-slate-300 rounded"></span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-slate-500 inline-block"></span><span class="h-1.5 flex-1 bg-slate-200 rounded"></span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-slate-500 inline-block"></span><span class="h-1.5 flex-1 bg-slate-300 rounded"></span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-slate-500 inline-block"></span><span class="h-1.5 w-3/4 bg-slate-200 rounded"></span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-slate-500 inline-block"></span><span class="h-1.5 w-2/3 bg-slate-300 rounded"></span></div>
+                      </div>
+                    </div>
+
+                    <!-- Branded Laptop Screen -->
+                    <div class="flex-1 bg-[#040d29] rounded-xl border-2 border-slate-400/55 p-4 shadow-2xl text-center space-y-1.5">
+                      <div class="flex justify-center">${getHMLogoSVG('w-12 h-12')}</div>
+                      <div class="text-[9px] font-bold tracking-[0.2em] uppercase text-amber-200">Software Solutions</div>
+                      <div class="font-brand-serif text-base font-black"><span class="text-white">Paper</span> <span class="hm-gold-text">Maker</span></div>
+                      <div class="h-0.5 w-20 mx-auto bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+                      <div class="text-[9px] text-sky-300/90 font-semibold">Format 1 &bull; Format 2 &bull; RTL</div>
+                    </div>
+                  </div>
+                  <div class="h-2.5 mx-2 mt-1 rounded-b-xl bg-gradient-to-r from-slate-600 via-slate-300 to-slate-600"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Portal Choice Cards (White Admin Card + Royal Blue Teacher Card) -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+              <!-- Admin Portal Card -->
+              <button type="button" onclick="openAdminEntry()" class="group text-left hm-card-white-gold rounded-2xl p-6 transition hover:-translate-y-1 flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 flex items-center justify-center shrink-0 shadow-inner">
+                  <svg class="w-11 h-11 text-[#0f2c7a]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                </div>
+                <div class="flex-1 space-y-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-[#0b1f54]">Admin Portal</h2>
+                    ${pendingCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-400">${pendingCount} Pending Request${pendingCount > 1 ? 's' : ''}</span>` : ''}
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Review and approve teacher requests, suspend or revoke access, manage subjects &amp; question types, and set portal themes.
+                  </p>
+                  <div class="pt-1">
+                    <span class="hm-btn-gold inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold group-hover:translate-x-0.5 transition-transform">
+                      Enter Admin Portal &rarr;
+                    </span>
+                  </div>
                 </div>
               </button>
 
               <!-- Teacher Portal Card -->
-              <button type="button" onclick="openTeacherEntry()" class="group text-left bg-gradient-to-br ${theme.gradient} text-white rounded-2xl p-6 shadow-md hover:shadow-xl transition flex flex-col justify-between min-h-[180px]">
-                <div class="space-y-3">
-                  <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                  </div>
-                  <div>
-                    <h2 class="text-xl font-extrabold">Teacher Portal</h2>
-                    <p class="text-xs sm:text-sm text-white/85 mt-1">
-                      Request access or sign in, save your school branding once, build A4 papers in English/Urdu/Arabic, and export PDF &amp; Word.
-                    </p>
-                  </div>
+              <button type="button" onclick="openTeacherEntry()" class="group text-left hm-card-navy-gold rounded-2xl p-6 transition hover:-translate-y-1 flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
+                <div class="w-20 h-20 rounded-2xl bg-white/10 border border-amber-300/45 flex items-center justify-center shrink-0">
+                  <svg class="w-11 h-11 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
                 </div>
-                <div class="pt-4 text-xs sm:text-sm font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  Open Teacher Portal &rarr;
+                <div class="flex-1 space-y-2">
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-white">Teacher Portal</h2>
+                  <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+                    Request access or sign in, save your school branding once, choose Format 1 or Format 2, and export A4 PDF &amp; Word.
+                  </p>
+                  <div class="pt-1">
+                    <span class="hm-btn-gold inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold group-hover:translate-x-0.5 transition-transform">
+                      Open Teacher Portal &rarr;
+                    </span>
+                  </div>
                 </div>
               </button>
-            </div>
+            </section>
+
+            <!-- 4-Icon Feature Strip -->
+            <section id="portal-features" class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+              <div class="flex items-center gap-3">
+                <div class="hm-feature-icon flex items-center justify-center shrink-0 text-lg font-black">&#9889;</div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-100 leading-tight">Fast &amp; Easy<br/><span class="text-slate-300 font-normal">Paper Generation</span></div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="hm-feature-icon flex items-center justify-center shrink-0 text-lg font-black">&#128737;</div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-100 leading-tight">Secure &amp; Reliable<br/><span class="text-slate-300 font-normal">Platform</span></div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="hm-feature-icon flex items-center justify-center shrink-0 text-lg font-black">&#9733;</div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-100 leading-tight">Professional<br/><span class="text-slate-300 font-normal">Output Formats</span></div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="hm-feature-icon flex items-center justify-center shrink-0 text-lg font-black">&#127911;</div>
+                <div class="text-xs sm:text-sm font-semibold text-slate-100 leading-tight">Dedicated<br/><span class="text-slate-300 font-normal">Support</span></div>
+              </div>
+            </section>
           </div>
 
           <!-- Footer Disclosures -->
-          <footer class="border-t border-slate-200 pt-4 text-center text-xs text-slate-500 space-y-1">
-            <p><strong>Portal Branding Notice:</strong> The HM Software Solutions logo is strictly for portal branding and is never printed on student exam papers.</p>
-            <p>Standalone HTML5 Offline-Ready Build &bull; IndexedDB Local Storage &bull; Web Crypto SHA-256 Hashing</p>
+          <footer class="pt-8 mt-6 space-y-2 text-center">
+            <div class="hm-gold-rule"></div>
+            <p class="text-xs sm:text-sm text-amber-200/95 font-medium pt-2">
+              <strong class="text-white">HM Software Solutions</strong> &bull; Empowering Education with Smart Technology
+            </p>
+            <p class="text-[11px] text-slate-300/80">
+              <strong>Portal Branding Notice:</strong> The HM Software Solutions logo is strictly for portal branding and is never printed on student exam papers.
+            </p>
+            <p class="text-[11px] text-slate-400">
+              Standalone HTML5 Offline-Ready Build &bull; IndexedDB Local Storage &bull; Web Crypto SHA-256 Hashing
+            </p>
           </footer>
         </main>
       `;
@@ -1142,7 +1596,7 @@
 
               <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs space-y-2 leading-relaxed">
                 <div class="font-bold text-white text-sm">Standalone Demo vs. Production Deployment Guide</div>
-                <p><strong>What Works Offline &amp; on GitHub Pages / Vercel Right Now:</strong> Single-file deployment with zero build tools, local admin password hashing (SHA-256), direct teacher access requests, admin approval &amp; same-device auto-sign-in, teacher school branding/logo storage in IndexedDB, multilingual paper creation (English, Urdu Nastaliq RTL, Arabic RTL), attempt-based marks validation, A4 print/PDF, and Word (.doc) export.</p>
+                <p><strong>What Works Offline &amp; on GitHub Pages / Vercel Right Now:</strong> Single-file deployment with zero build tools, local admin password hashing (SHA-256), direct teacher access requests, admin approval &amp; same-device auto-sign-in, teacher school branding/logo storage in IndexedDB, multilingual paper creation (English, Urdu Nastaliq RTL, Arabic RTL), Format 1 &amp; Format 2 A4 layouts, attempt-based marks validation, A4 print/PDF, and Word (.doc) export.</p>
                 <p><strong>What Requires a Backend for Multi-Device Production:</strong> Real cross-device teacher login, centralized database sync, and remote account revocation require a secure backend service such as <strong>Supabase</strong> (Auth + PostgreSQL + Row-Level Security + Storage) or <strong>Firebase</strong>.</p>
               </div>
             </div>
@@ -1440,39 +1894,41 @@
 
       return `
         ${renderPortalHeader()}
-        <main class="flex-1 p-4 sm:p-6 max-w-xl mx-auto w-full">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-            <div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${theme.badge}">Saved Once &amp; Reused Automatically</span>
-              <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-2">Teacher &amp; School Profile</h1>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+        <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
+          <div class="w-full max-w-xl hm-card-white-gold rounded-2xl p-6 sm:p-8 space-y-5">
+            <div class="space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${theme.badge}">
+                Saved Once &amp; Reused Automatically
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Teacher &amp; School Profile</h1>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Enter your name, school/academy identity, and school logo once. They will appear automatically on every paper you create.
               </p>
             </div>
 
             <form onsubmit="handleSaveTeacherProfile(event)" class="space-y-4">
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Teacher Full Name *</label>
+                <label class="block text-xs font-extrabold uppercase tracking-wide text-slate-800 mb-1.5">Teacher Full Name *</label>
                 <input type="text" id="prof-teacher-name" required value="${escapeHtml(p.teacherName || '')}" placeholder="e.g., Muhammad Usman"
-                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+                  class="hm-input w-full px-4 py-3 text-sm" />
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">School or Academy Name *</label>
+                <label class="block text-xs font-extrabold uppercase tracking-wide text-slate-800 mb-1.5">School or Academy Name *</label>
                 <input type="text" id="prof-school-name" required value="${escapeHtml(p.schoolName || '')}" placeholder="e.g., Al-Noor Model High School & Academy"
-                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+                  class="hm-input w-full px-4 py-3 text-sm" />
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Campus Name (Optional)</label>
-                <input type="text" id="prof-campus-name" value="${escapeHtml(p.campusName || '')}" placeholder="e.g., Main Campus, Lahore"
-                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
+                <label class="block text-xs font-extrabold uppercase tracking-wide text-slate-800 mb-1.5">Campus Name (Optional)</label>
+                <input type="text" id="prof-campus-name" value="${escapeHtml(p.campusName || '')}" placeholder="e.g., Main Campus"
+                  class="hm-input w-full px-4 py-3 text-sm" />
               </div>
 
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">School or Academy Logo (Printed on Exam Papers)</label>
-                <div class="p-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col sm:flex-row items-center gap-4">
-                  <div id="school-logo-preview-box" class="w-20 h-20 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                <label class="block text-xs font-extrabold uppercase tracking-wide text-slate-800 mb-1.5">School Logo</label>
+                <div class="p-4 rounded-xl border-2 border-dashed border-amber-400/75 bg-slate-50/90 flex flex-col sm:flex-row items-center gap-4">
+                  <div id="school-logo-preview-box" class="w-20 h-20 rounded-xl bg-white border border-amber-300 flex items-center justify-center overflow-hidden p-1.5 shrink-0 shadow-sm">
                     ${tempSchoolLogoDataUrl
                       ? `<img src="${tempSchoolLogoDataUrl}" alt="School Logo" class="max-w-full max-h-full object-contain" />`
                       : `<span class="text-[11px] text-slate-400 text-center">No Logo</span>`
@@ -1481,12 +1937,12 @@
                   <div class="flex-1 text-center sm:text-left space-y-2">
                     <p class="text-xs text-slate-600">Upload your school emblem (PNG, JPG, SVG, max 3 MB). Appears at the upper-left of exam headers and optional watermark.</p>
                     <div class="flex flex-wrap justify-center sm:justify-start gap-2">
-                      <label class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
+                      <label class="hm-btn-gold px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
                         ${tempSchoolLogoDataUrl ? 'Replace Logo' : 'Upload Logo'}
                         <input type="file" accept="image/*" onchange="handleSchoolLogoFile(event)" class="hidden" />
                       </label>
                       ${tempSchoolLogoDataUrl ? `
-                        <button type="button" onclick="removeSchoolLogo()" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">
+                        <button type="button" onclick="removeSchoolLogo()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
                           Remove
                         </button>
                       ` : ''}
@@ -1497,11 +1953,11 @@
 
               <div class="flex items-center gap-3 pt-2">
                 ${p.teacherName ? `
-                  <button type="button" onclick="navigate('teacher-dashboard')" class="px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700">
+                  <button type="button" onclick="navigate('teacher-dashboard')" class="px-4 py-3 rounded-xl border border-amber-400/75 text-sm font-bold text-slate-800 hover:bg-amber-50">
                     Cancel
                   </button>
                 ` : ''}
-                <button type="submit" class="flex-1 py-3.5 px-4 rounded-xl text-sm font-bold shadow ${theme.primaryBtn}">
+                <button type="submit" class="flex-1 py-3.5 px-4 rounded-xl text-sm font-extrabold shadow ${theme.primaryBtn}">
                   Save Profile &amp; Continue
                 </button>
               </div>
@@ -1626,7 +2082,7 @@
             <div>
               <div class="text-lg sm:text-xl font-black">+ Create New Exam Paper</div>
               <p class="text-xs sm:text-sm text-white/85 mt-1">
-                Choose subject &amp; language (English, Urdu, Arabic, Bilingual), set marks division, enter questions, and export A4 PDF &amp; Word.
+                Choose subject &amp; language (English, Urdu, Arabic, Bilingual), pick Format 1 or Format 2 layout, enter questions, and export A4 PDF &amp; Word.
               </p>
             </div>
             <span class="text-2xl font-black">&rarr;</span>
@@ -1687,13 +2143,17 @@
                 <div class="space-y-2.5">
                   ${visibleList.map((p) => {
                     const subj = p.details.subject === 'Other' && p.details.customSubject ? p.details.customSubject : p.details.subject;
+                    const fmtBadge = (p.details.paperFormat || 'format1') === 'format2' ? 'Format 2 (Compact)' : 'Format 1 (Classic)';
                     return `
                       <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                          <div class="flex items-center gap-2">
+                          <div class="flex flex-wrap items-center gap-2">
                             <span class="font-bold text-slate-900 text-sm">${escapeHtml(subj)} &mdash; ${escapeHtml(p.details.className)}</span>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${p.status === 'saved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                               ${p.status === 'saved' ? 'Saved' : 'Draft'}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+                              ${fmtBadge}
                             </span>
                           </div>
                           <div class="text-xs text-slate-500 mt-0.5">
@@ -1730,6 +2190,7 @@
         status: 'draft',
         updatedAt: new Date().toISOString(),
         details: {
+          paperFormat: 'format1', // 'format1' (Classic Boxed) | 'format2' (Compact Board Layout)
           subject: 'Mathematics',
           customSubject: '',
           className: 'Grade 9',
@@ -1741,7 +2202,8 @@
           useAutoTotal: true,
           manualTotalMarks: 50,
           instructions: 'All questions are compulsory unless choice is specified. Neatness carries good impression.',
-          showWatermark: true
+          showWatermark: true,
+          compactShowLines: false
         },
         selectedTypes: ['mcq', 'short', 'long'],
         customTypes: [],
@@ -1767,6 +2229,9 @@
       const found = state.papers.find((p) => p.id === paperId);
       if (!found) return;
       state.activePaper = JSON.parse(JSON.stringify(found));
+      if (!state.activePaper.details.paperFormat) {
+        state.activePaper.details.paperFormat = 'format1';
+      }
       state.wizardStep = 1;
       state.activeQuestionTypeIdx = 0;
       resetQuestionForm();
@@ -1969,19 +2434,50 @@
       render();
     }
 
-    // --- STEP 1: PAPER DETAILS ---
+    // --- STEP 1: PAPER DETAILS & PAPER FORMAT SELECTOR ---
     function renderStep1Details(theme, paper, marksInfo) {
       const teacher = getCurrentTeacher();
       const enabledSubjects = state.subjects.filter((s) => s.enabled);
+      const selectedFormat = paper.details.paperFormat || 'format1';
 
       return `
         <div class="p-4 sm:p-6 max-w-2xl mx-auto w-full">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-5 shadow-sm">
             <div>
-              <h2 class="text-lg font-black text-slate-900">Step 1: Paper Details &amp; Language</h2>
+              <h2 class="text-lg font-black text-slate-900">Step 1: Paper Format, Details &amp; Language</h2>
               <p class="text-xs text-slate-500">
                 Teacher Name (<strong>${escapeHtml(teacher?.profile?.teacherName || '')}</strong>) and School Branding are auto-filled from your saved profile.
               </p>
+            </div>
+
+            <!-- PAPER FORMAT SELECTOR: FORMAT 1 vs FORMAT 2 -->
+            <div class="space-y-2">
+              <label class="block text-xs font-bold uppercase text-slate-700">Choose Exam Paper Layout Format</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="selectPaperFormat('format1')" class="p-3.5 rounded-xl border-2 text-left transition flex flex-col justify-between gap-2 ${selectedFormat === 'format1' ? `${theme.softBg} border-current shadow-sm` : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800'}">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm">Format 1 — Classic Boxed</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center border text-xs font-black ${selectedFormat === 'format1' ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-400 bg-white'}">
+                      ${selectedFormat === 'format1' ? '&#10003;' : ''}
+                    </span>
+                  </div>
+                  <p class="text-[11px] opacity-80 leading-snug">
+                    Traditional 2-row &times; 3-column student table, standard margins, full-width single-column questions with answer lines.
+                  </p>
+                </button>
+
+                <button type="button" onclick="selectPaperFormat('format2')" class="p-3.5 rounded-xl border-2 text-left transition flex flex-col justify-between gap-2 ${selectedFormat === 'format2' ? `${theme.softBg} border-current shadow-sm` : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800'}">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm">Format 2 — Compact Board</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center border text-xs font-black ${selectedFormat === 'format2' ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-400 bg-white'}">
+                      ${selectedFormat === 'format2' ? '&#10003;' : ''}
+                    </span>
+                  </div>
+                  <p class="text-[11px] opacity-80 leading-snug">
+                    Tight outer border, compact single-row student header &amp; footer, Section A/B/C banners, and 2-column MCQs &amp; short questions.
+                  </p>
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2004,7 +2500,7 @@
 
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Class / Grade</label>
-                <input type="text" value="${escapeHtml(paper.details.className)}" oninput="updatePaperDetail('className', this.value)" placeholder="e.g., Grade 9 / Class 10"
+                <input type="text" value="${escapeHtml(paper.details.className)}" oninput="updatePaperDetail('className', this.value)" placeholder="e.g., Grade 9 (Science)"
                   class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
               </div>
 
@@ -2038,7 +2534,7 @@
 
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Academic Year / Term (Optional)</label>
-                <input type="text" value="${escapeHtml(paper.details.term || '')}" oninput="updatePaperDetail('term', this.value)" placeholder="e.g., First Term 2026"
+                <input type="text" value="${escapeHtml(paper.details.term || '')}" oninput="updatePaperDetail('term', this.value)" placeholder="e.g., 2026 — 2027"
                   class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm" />
               </div>
             </div>
@@ -2058,7 +2554,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">General Instructions (Optional)</label>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">General Instructions / Note (Optional)</label>
               <textarea rows="2" dir="${paper.details.language === 'Urdu' || paper.details.language === 'Arabic' ? 'rtl' : 'ltr'}"
                 oninput="updatePaperDetail('instructions', this.value)"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(paper.details.instructions || '')}</textarea>
@@ -2070,6 +2566,12 @@
           </div>
         </div>
       `;
+    }
+
+    function selectPaperFormat(fmt) {
+      if (!state.activePaper) return;
+      state.activePaper.details.paperFormat = fmt;
+      render();
     }
 
     function updatePaperSubject(subj) {
@@ -2248,7 +2750,7 @@
                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold" />
                       </div>
                       <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Answer Lines</label>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Answer Lines (Format 1)</label>
                         <input type="number" min="0" max="30" value="${cfg.answerLines}" onchange="updateSectionConfig('${typeId}', 'answerLines', Number(this.value))"
                           class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold" />
                       </div>
@@ -2800,7 +3302,7 @@
     }
 
     // =========================================================================
-    // 14. STEP 5: PROFESSIONAL A4 PAPER PREVIEW & PDF / WORD / ANSWER KEY EXPORT
+    // 14. STEP 5: PROFESSIONAL A4 PAPER PREVIEW (FORMAT 1 & FORMAT 2) & EXPORTS
     // =========================================================================
     function detectBlockDirection(text, paperLang) {
       const rtlRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -2817,12 +3319,418 @@
       return 'font-paper-ur';
     }
 
+    // FORMAT 1: CLASSIC BOXED A4 LAYOUT (PRESERVED IN FULL)
+    function buildFormat1SheetHTML(paper, marksInfo, tLabels, subjectDisplay, teacherName, schoolName, campusName, schoolLogo, allTypes) {
+      return `
+        <div id="printable-a4-paper" dir="${tLabels.dir}" class="a4-sheet ${tLabels.fontClass} flex flex-col justify-between">
+          <!-- Optional Centered School Logo Watermark -->
+          ${paper.details.showWatermark && schoolLogo ? `
+            <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; overflow:hidden;">
+              <img src="${schoolLogo}" alt="" aria-hidden="true" style="width:270px; height:270px; object-fit:contain; opacity:0.06;" />
+            </div>
+          ` : ''}
+
+          <div style="position:relative; z-index:10;">
+            <!-- Header: Upper-Left School Logo + Balanced School/Campus + Exam Title -->
+            <div dir="ltr" style="display:flex; align-items:center; gap:14px; border-bottom:2px solid #000000; padding-bottom:10px; margin-bottom:12px;">
+              ${schoolLogo ? `<img src="${schoolLogo}" alt="School Logo" style="width:62px; height:62px; object-fit:contain; flex-shrink:0;" />` : ''}
+              <div style="flex:1; text-align:center;">
+                <div style="font-size:17pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">
+                  ${escapeHtml(schoolName)}
+                </div>
+                ${campusName ? `<div style="font-size:10.5pt; margin-top:2px;">${escapeHtml(campusName)}</div>` : ''}
+                <div style="font-size:12pt; font-weight:bold; margin-top:4px;">
+                  ${escapeHtml(paper.details.examName)}${paper.details.term ? ` (${escapeHtml(paper.details.term)})` : ''}
+                </div>
+                <div style="font-size:10.5pt; font-weight:bold; margin-top:2px;">
+                  Subject: ${escapeHtml(subjectDisplay)} &nbsp;|&nbsp; Class / Grade: ${escapeHtml(paper.details.className)}
+                  ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(paper.details.date)}` : ''}
+                </div>
+              </div>
+              ${schoolLogo ? `<div style="width:62px; flex-shrink:0;"></div>` : ''}
+            </div>
+
+            <!-- Required 2-Row x 3-Column Student Information Table -->
+            <table style="width:100%; border-collapse:collapse; border:1px solid #000000; font-size:10.5pt; margin-bottom:12px;">
+              <tbody>
+                <tr>
+                  <td style="border:1px solid #000000; padding:6px 8px; width:34%;">
+                    <strong>${tLabels.nameLabel}</strong> _____________________
+                  </td>
+                  <td style="border:1px solid #000000; padding:6px 8px; width:33%;">
+                    <strong>${tLabels.rollLabel}</strong> _________________
+                  </td>
+                  <td style="border:1px solid #000000; padding:6px 8px; width:33%;">
+                    <strong>${tLabels.subjectLabel}</strong> ${escapeHtml(subjectDisplay)} (${escapeHtml(paper.details.className)})
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000000; padding:6px 8px;">
+                    <strong>${tLabels.timeLabel}</strong> ${escapeHtml(paper.details.timeAllowed)}
+                  </td>
+                  <td style="border:1px solid #000000; padding:6px 8px;">
+                    <strong>${tLabels.marksLabel}</strong> ${marksInfo.effectiveTotal}
+                  </td>
+                  <td style="border:1px solid #000000; padding:6px 8px;">
+                    <strong>${tLabels.teacherLabel}</strong> ${escapeHtml(teacherName)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Optional General Instructions -->
+            ${paper.details.instructions?.trim() ? `
+              <div dir="${detectBlockDirection(paper.details.instructions, paper.details.language)}" class="${getBlockFontClass(paper.details.instructions, paper.details.language)}" style="border:1px solid #000000; padding:5px 9px; font-size:10pt; margin-bottom:14px;">
+                <strong>Instructions:</strong> ${escapeHtml(paper.details.instructions)}
+              </div>
+            ` : ''}
+
+            <!-- Selected Question Sections -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              ${paper.selectedTypes.map((typeId, sIdx) => {
+                const qt = allTypes.find((t) => t.id === typeId);
+                const cfg = paper.sectionConfigs[typeId];
+                const secSubtotal = marksInfo.perSection[typeId]?.subtotal || 0;
+                const questions = (paper.questionsBySection[typeId] || []).filter((q) => q.included);
+                const prompt = tLabels.typePrompts[typeId] || qt?.name || '';
+
+                return `
+                  <div>
+                    <!-- Section Heading -->
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1.5px solid #000000; padding-bottom:3px; margin-bottom:8px;">
+                      <div style="font-size:11.5pt; font-weight:bold;">
+                        Q.${sIdx + 1}: ${escapeHtml(qt?.name || typeId)} &mdash; <span style="font-weight:normal;">${escapeHtml(prompt)}</span>
+                        ${cfg.choiceRule ? `<span style="font-style:italic; font-weight:bold; font-size:10pt; margin-left:6px;">(${escapeHtml(cfg.choiceRule)})</span>` : ''}
+                      </div>
+                      <div style="font-size:10.5pt; font-weight:bold; white-space:nowrap; margin-left:10px;">
+                        (${cfg.attemptCount} &times; ${cfg.marksPerQuestion} = ${secSubtotal})
+                      </div>
+                    </div>
+
+                    ${questions.length === 0 ? `
+                      <div style="font-size:10pt; font-style:italic; color:#555555;">[No questions added to this section yet]</div>
+                    ` : `
+                      <div style="display:flex; flex-direction:column; gap:10px;">
+                        ${questions.map((q, qIdx) => {
+                          const qDir = detectBlockDirection(q.text, paper.details.language);
+                          const qFont = getBlockFontClass(q.text, paper.details.language);
+                          return `
+                            <div dir="${qDir}" class="question-keep-together ${qFont}" style="font-size:11pt; line-height:1.55;">
+                              <div>
+                                <strong>(${qIdx + 1})</strong> ${escapeHtml(q.text)}
+                              </div>
+
+                              <!-- MCQ Options: Clean spacing, wraps on narrow screens, NO response bubbles -->
+                              ${typeId === 'mcq' && q.options?.length ? `
+                                <div style="margin-top:4px; padding-left:22px; padding-right:22px; display:flex; flex-wrap:wrap; column-gap:28px; row-gap:5px; font-size:10.5pt;">
+                                  ${q.options.map((opt, oIdx) => `
+                                    <span style="display:inline-block;"><strong>(${String.fromCharCode(65 + oIdx)})</strong> ${escapeHtml(opt)}</span>
+                                  `).join('')}
+                                </div>
+                              ` : ''}
+
+                              <!-- Match Columns Table -->
+                              ${typeId === 'match_columns' && q.matchPairs?.length ? `
+                                <table style="width:85%; margin-top:6px; border-collapse:collapse; border:1px solid #000000; font-size:10.5pt;">
+                                  <thead>
+                                    <tr>
+                                      <th style="border:1px solid #000000; padding:4px 8px; text-align:left;">Column A</th>
+                                      <th style="border:1px solid #000000; padding:4px 8px; text-align:left;">Column B</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    ${q.matchPairs.map((pair) => `
+                                      <tr>
+                                        <td style="border:1px solid #000000; padding:4px 8px;">${escapeHtml(pair.left)}</td>
+                                        <td style="border:1px solid #000000; padding:4px 8px;">${escapeHtml(pair.right)}</td>
+                                      </tr>
+                                    `).join('')}
+                                  </tbody>
+                                </table>
+                              ` : ''}
+
+                              <!-- Diagram Image -->
+                              ${typeId === 'label_diagram' && q.diagram ? `
+                                <div style="margin:6px 0 6px 22px;">
+                                  <img src="${q.diagram}" alt="Diagram" style="max-height:180px; object-fit:contain; border:1px solid #000000; padding:4px;" />
+                                </div>
+                              ` : ''}
+
+                              <!-- Configurable Answer Lines -->
+                              ${Number(cfg.answerLines) > 0 ? `
+                                <div style="margin-top:6px; padding-left:22px; padding-right:10px;">
+                                  ${Array.from({ length: Number(cfg.answerLines) }).map(() => `
+                                    <div style="border-bottom:1px solid #000000; height:22px;"></div>
+                                  `).join('')}
+                                </div>
+                              ` : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- End-of-Paper Signature Footer -->
+          <div dir="ltr" style="position:relative; z-index:10; margin-top:36px; padding-top:8px; border-top:1px solid #000000; font-size:9.5pt; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+            <div><strong>Made by ${escapeHtml(teacherName)}</strong></div>
+            <div>Checked by: Signature __________________</div>
+            <div>Rechecked by: Signature __________________</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // FORMAT 2: COMPACT BORDERED BOARD-STYLE A4 LAYOUT (NEW OPTION)
+    function buildFormat2SheetHTML(paper, marksInfo, tLabels, subjectDisplay, teacherName, schoolName, campusName, schoolLogo, allTypes) {
+      const compactTwoColTypes = new Set([
+        'short', 'word_meanings', 'make_sentences', 'idioms',
+        'addition', 'subtraction', 'multiplication', 'fill_blanks'
+      ]);
+      const longFormTypes = new Set([
+        'long', 'essay', 'poem_summary', 'eng_to_urdu', 'urdu_to_eng', 'label_diagram', 'write_table'
+      ]);
+
+      // Group selected sections cleanly into Objective (Section A), Short/Subjective (Section B), and Long (Section C) banners
+      const groups = [];
+      let objMarks = 0;
+      let subBMarks = 0;
+      let subCMarks = 0;
+
+      paper.selectedTypes.forEach((typeId) => {
+        const qt = allTypes.find((t) => t.id === typeId);
+        const sub = marksInfo.perSection[typeId]?.subtotal || 0;
+        if (qt?.group === 'Objective' || typeId === 'mcq') {
+          objMarks += sub;
+        } else if (longFormTypes.has(typeId) || qt?.group === 'Long') {
+          subCMarks += sub;
+        } else {
+          subBMarks += sub;
+        }
+      });
+
+      let shownBannerA = false;
+      let shownBannerB = false;
+      let shownBannerC = false;
+
+      return `
+        <div id="printable-a4-paper" dir="${tLabels.dir}" class="a4-sheet-compact ${tLabels.fontClass}">
+          <div class="compact-outer-frame">
+            <!-- Optional Centered School Logo Watermark -->
+            ${paper.details.showWatermark && schoolLogo ? `
+              <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; overflow:hidden;">
+                <img src="${schoolLogo}" alt="" aria-hidden="true" style="width:240px; height:240px; object-fit:contain; opacity:0.05;" />
+              </div>
+            ` : ''}
+
+            <div style="position:relative; z-index:10;">
+              <!-- Compact Header -->
+              <div dir="ltr" style="display:flex; align-items:center; gap:10px; border-bottom:1px solid #000000; padding-bottom:5px; margin-bottom:4px;">
+                ${schoolLogo ? `<img src="${schoolLogo}" alt="School Logo" style="width:48px; height:48px; object-fit:contain; flex-shrink:0;" />` : ''}
+                <div style="flex:1; text-align:center;">
+                  <div style="font-size:15pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.3px; line-height:1.15;">
+                    ${escapeHtml(schoolName)}
+                  </div>
+                  ${campusName ? `<div style="font-size:8.8pt; line-height:1.15;">${escapeHtml(campusName)}</div>` : ''}
+                  <div style="font-size:10.5pt; font-weight:bold; text-transform:uppercase; margin-top:2px; line-height:1.2;">
+                    ${escapeHtml(paper.details.examName)}${paper.details.term ? ` ${escapeHtml(paper.details.term)}` : ''}
+                  </div>
+                  <div style="font-size:9.3pt; font-weight:bold; margin-top:2px; line-height:1.2;">
+                    Class: ${escapeHtml(paper.details.className)} &nbsp;|&nbsp; Subject: ${escapeHtml(subjectDisplay)} &nbsp;|&nbsp; Time: ${escapeHtml(paper.details.timeAllowed)} &nbsp;|&nbsp; Total Marks: ${marksInfo.effectiveTotal}
+                  </div>
+                </div>
+                ${schoolLogo ? `<div style="width:48px; flex-shrink:0;"></div>` : ''}
+              </div>
+
+              <!-- Compact Single-Row Student Information Bar -->
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; border-bottom:1px solid #000000; padding:3.5px 2px; font-size:9pt; margin-bottom:4px;">
+                <span><strong>${tLabels.studentNameLabel}</strong> ______________________</span>
+                <span><strong>${tLabels.rollLabel}</strong> _______</span>
+                <span><strong>${tLabels.sectionLabel}</strong> _____</span>
+                <span><strong>${tLabels.dateLabel}</strong> ${paper.details.date ? escapeHtml(paper.details.date) : '_________'}</span>
+                <span><strong>${tLabels.marksObtainedLabel}</strong> _____ / ${marksInfo.effectiveTotal}</span>
+              </div>
+
+              <!-- Compact Single-Line Note / Instructions -->
+              ${paper.details.instructions?.trim() ? `
+                <div dir="${detectBlockDirection(paper.details.instructions, paper.details.language)}" class="${getBlockFontClass(paper.details.instructions, paper.details.language)}" style="text-align:center; border-bottom:1px solid #000000; padding:3px 4px; font-size:8.8pt; font-style:italic; margin-bottom:6px;">
+                  <strong>${tLabels.noteLabel}</strong> ${escapeHtml(paper.details.instructions)}
+                </div>
+              ` : ''}
+
+              <!-- Compact Sections -->
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${paper.selectedTypes.map((typeId, sIdx) => {
+                  const qt = allTypes.find((t) => t.id === typeId);
+                  const cfg = paper.sectionConfigs[typeId];
+                  const secSubtotal = marksInfo.perSection[typeId]?.subtotal || 0;
+                  const questions = (paper.questionsBySection[typeId] || []).filter((q) => q.included);
+                  const prompt = cfg.choiceRule?.trim()
+                    ? cfg.choiceRule.trim()
+                    : (tLabels.typePrompts[typeId] || qt?.name || '');
+
+                  const isObjective = qt?.group === 'Objective' || typeId === 'mcq';
+                  const isLong = !isObjective && (longFormTypes.has(typeId) || qt?.group === 'Long');
+                  const isTwoColShort = !isObjective && !isLong && compactTwoColTypes.has(typeId);
+
+                  let sectionBannerHtml = '';
+                  if (isObjective && !shownBannerA) {
+                    shownBannerA = true;
+                    sectionBannerHtml = `
+                      <div style="text-align:center; font-size:10.5pt; font-weight:bold; letter-spacing:0.3px; padding:2px 0; margin-top:2px;">
+                        ${tLabels.secA} &mdash; [Marks: ${objMarks}]
+                      </div>
+                    `;
+                  } else if (!isObjective && !isLong && !shownBannerB) {
+                    shownBannerB = true;
+                    sectionBannerHtml = `
+                      <div style="text-align:center; font-size:10.5pt; font-weight:bold; letter-spacing:0.3px; padding:3px 0 1px 0; border-top:1px solid #000000; margin-top:3px;">
+                        ${tLabels.secB} &mdash; [Marks: ${subBMarks}]
+                      </div>
+                    `;
+                  } else if (isLong && !shownBannerC) {
+                    shownBannerC = true;
+                    sectionBannerHtml = `
+                      <div style="text-align:center; font-size:10.5pt; font-weight:bold; letter-spacing:0.3px; padding:3px 0 1px 0; border-top:1px solid #000000; margin-top:3px;">
+                        ${tLabels.secC} &mdash; [Marks: ${subCMarks}]
+                      </div>
+                    `;
+                  }
+
+                  return `
+                    <div>
+                      ${sectionBannerHtml}
+                      <!-- Question Header Row -->
+                      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+                        <div style="font-size:9.8pt; font-weight:bold;">
+                          Q.${sIdx + 1}: ${escapeHtml(prompt)}
+                        </div>
+                        <div style="font-size:9.5pt; font-weight:bold; white-space:nowrap; margin-left:8px;">
+                          (${cfg.attemptCount} &times; ${cfg.marksPerQuestion} = ${secSubtotal} Marks)
+                        </div>
+                      </div>
+
+                      ${questions.length === 0 ? `
+                        <div style="font-size:9pt; font-style:italic; color:#555555;">[No questions added to this section yet]</div>
+                      ` : typeId === 'mcq' ? `
+                        <!-- 2-Column Compact MCQ Grid -->
+                        <div style="display:grid; grid-template-columns:1fr 1fr; column-gap:16px; row-gap:5px; font-size:9.3pt; line-height:1.32;">
+                          ${questions.map((q, qIdx) => {
+                            const qDir = detectBlockDirection(q.text, paper.details.language);
+                            const qFont = getBlockFontClass(q.text, paper.details.language);
+                            return `
+                              <div dir="${qDir}" class="question-keep-together ${qFont}">
+                                <div><strong>(${qIdx + 1})</strong> ${escapeHtml(q.text)}</div>
+                                ${q.options?.length ? `
+                                  <div style="padding-left:16px; padding-right:16px; display:flex; flex-wrap:wrap; column-gap:14px; row-gap:1px; font-size:8.8pt; margin-top:1px;">
+                                    ${q.options.map((opt, oIdx) => `
+                                      <span><strong>(${String.fromCharCode(65 + oIdx)})</strong> ${escapeHtml(opt)}</span>
+                                    `).join('')}
+                                  </div>
+                                ` : ''}
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      ` : isTwoColShort ? `
+                        <!-- 2-Column Compact Roman-Numeral Short Questions Grid -->
+                        <div style="display:grid; grid-template-columns:1fr 1fr; column-gap:16px; row-gap:4px; font-size:9.3pt; line-height:1.35;">
+                          ${questions.map((q, qIdx) => {
+                            const qDir = detectBlockDirection(q.text, paper.details.language);
+                            const qFont = getBlockFontClass(q.text, paper.details.language);
+                            return `
+                              <div dir="${qDir}" class="question-keep-together ${qFont}">
+                                <strong>(${toRoman(qIdx + 1)})</strong> ${escapeHtml(q.text)}
+                                ${paper.details.compactShowLines && Number(cfg.answerLines) > 0 ? `
+                                  <div style="margin-top:2px; padding-left:14px;">
+                                    ${Array.from({ length: Number(cfg.answerLines) }).map(() => `
+                                      <div style="border-bottom:1px solid #000000; height:16px;"></div>
+                                    `).join('')}
+                                  </div>
+                                ` : ''}
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      ` : `
+                        <!-- Full-Width Long / Essay / Table / Match Questions -->
+                        <div style="display:flex; flex-direction:column; gap:5px; font-size:9.3pt; line-height:1.38;">
+                          ${questions.map((q, qIdx) => {
+                            const qDir = detectBlockDirection(q.text, paper.details.language);
+                            const qFont = getBlockFontClass(q.text, paper.details.language);
+                            const partLabel = isLong ? `(${String.fromCharCode(97 + (qIdx % 26))})` : `(${qIdx + 1})`;
+                            return `
+                              <div dir="${qDir}" class="question-keep-together ${qFont}">
+                                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                                  <div><strong>${partLabel}</strong> ${escapeHtml(q.text)}</div>
+                                  ${isLong ? `<span style="font-size:8.8pt; font-weight:bold; white-space:nowrap;">(${cfg.marksPerQuestion} Marks)</span>` : ''}
+                                </div>
+
+                                ${typeId === 'match_columns' && q.matchPairs?.length ? `
+                                  <table style="width:80%; margin-top:4px; border-collapse:collapse; border:1px solid #000000; font-size:9pt;">
+                                    <thead>
+                                      <tr>
+                                        <th style="border:1px solid #000000; padding:2px 6px; text-align:left;">Column A</th>
+                                        <th style="border:1px solid #000000; padding:2px 6px; text-align:left;">Column B</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      ${q.matchPairs.map((pair) => `
+                                        <tr>
+                                          <td style="border:1px solid #000000; padding:2px 6px;">${escapeHtml(pair.left)}</td>
+                                          <td style="border:1px solid #000000; padding:2px 6px;">${escapeHtml(pair.right)}</td>
+                                        </tr>
+                                      `).join('')}
+                                    </tbody>
+                                  </table>
+                                ` : ''}
+
+                                ${typeId === 'label_diagram' && q.diagram ? `
+                                  <div style="margin:4px 0 4px 16px;">
+                                    <img src="${q.diagram}" alt="Diagram" style="max-height:140px; object-fit:contain; border:1px solid #000000; padding:3px;" />
+                                  </div>
+                                ` : ''}
+
+                                ${paper.details.compactShowLines && Number(cfg.answerLines) > 0 ? `
+                                  <div style="margin-top:3px; padding-left:16px;">
+                                    ${Array.from({ length: Number(cfg.answerLines) }).map(() => `
+                                      <div style="border-bottom:1px solid #000000; height:18px;"></div>
+                                    `).join('')}
+                                  </div>
+                                ` : ''}
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Compact Single-Line Footer Inside Border -->
+            <div dir="ltr" style="position:relative; z-index:10; margin-top:14px; padding-top:4px; border-top:1px solid #000000; font-size:8.4pt; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <span>Page 1 of 1</span>
+              <span><strong>Prepared by:</strong> ${escapeHtml(teacherName)}</span>
+              <span><strong>Checked by:</strong> ________________</span>
+              <span><strong>Rechecked by:</strong> ________________</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderStep5Preview(theme, paper, marksInfo) {
       const teacher = getCurrentTeacher();
       const allTypes = getCombinedQuestionTypes();
       const langKey = paper.details.language === 'Urdu' ? 'Urdu' : paper.details.language === 'Arabic' ? 'Arabic' : 'English';
       const tLabels = PAPER_TRANSLATIONS[langKey];
-      const isPaperRtl = tLabels.dir === 'rtl';
+      const selectedFormat = paper.details.paperFormat || 'format1';
 
       const subjectDisplay = paper.details.subject === 'Other' && paper.details.customSubject
         ? paper.details.customSubject
@@ -2835,20 +3743,43 @@
 
       const mcqKeys = (paper.questionsBySection.mcq || []).filter((q) => q.included && q.answerKey);
 
+      const sheetHTML = selectedFormat === 'format2'
+        ? buildFormat2SheetHTML(paper, marksInfo, tLabels, subjectDisplay, teacherName, schoolName, campusName, schoolLogo, allTypes)
+        : buildFormat1SheetHTML(paper, marksInfo, tLabels, subjectDisplay, teacherName, schoolName, campusName, schoolLogo, allTypes);
+
       return `
         <div class="p-4 sm:p-6 space-y-5 max-w-6xl mx-auto w-full">
-          <!-- Export Controls Bar -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <h2 class="text-base sm:text-lg font-black text-slate-900">Step 5: A4 Exam Paper Preview &amp; Export</h2>
-              <p class="text-xs text-slate-500">Clean black text on white A4 layout &bull; HM portal logo excluded from exam paper</p>
+          <!-- Format Switcher & Export Controls Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-slate-900">Step 5: A4 Exam Paper Preview &amp; Export</h2>
+                <p class="text-xs text-slate-500">Switch between <strong>Format 1 (Classic Boxed)</strong> and <strong>Format 2 (Compact Board)</strong> anytime &bull; HM portal logo excluded</p>
+              </div>
+
+              <!-- Instant Format 1 / Format 2 Toggle -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start lg:self-auto">
+                <button type="button" onclick="selectPaperFormat('format1')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${selectedFormat === 'format1' ? `${theme.primaryBtn} shadow-sm` : 'text-slate-700 hover:text-slate-900'}">
+                  Format 1 (Classic)
+                </button>
+                <button type="button" onclick="selectPaperFormat('format2')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${selectedFormat === 'format2' ? `${theme.primaryBtn} shadow-sm` : 'text-slate-700 hover:text-slate-900'}">
+                  Format 2 (Compact Border)
+                </button>
+              </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
               <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50">
                 <input type="checkbox" ${paper.details.showWatermark ? 'checked' : ''} onchange="updatePaperDetail('showWatermark', this.checked, true)" class="rounded accent-indigo-600" />
                 School Logo Watermark
               </label>
+
+              ${selectedFormat === 'format2' ? `
+                <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50">
+                  <input type="checkbox" ${paper.details.compactShowLines ? 'checked' : ''} onchange="updatePaperDetail('compactShowLines', this.checked, true)" class="rounded accent-indigo-600" />
+                  Include Answer Lines
+                </label>
+              ` : ''}
 
               <button type="button" onclick="exportPaperAsPDF()" class="px-4 py-2.5 rounded-xl text-xs font-bold shadow ${theme.primaryBtn}">
                 Download PDF / Print A4
@@ -2872,166 +3803,7 @@
 
           <!-- A4 PORTRAIT PRINTABLE SHEET -->
           <div class="a4-scroll-wrapper pb-6 flex justify-center">
-            <div id="printable-a4-paper" dir="${tLabels.dir}" class="a4-sheet ${tLabels.fontClass} flex flex-col justify-between">
-              <!-- Optional Centered School Logo Watermark -->
-              ${paper.details.showWatermark && schoolLogo ? `
-                <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; overflow:hidden;">
-                  <img src="${schoolLogo}" alt="" aria-hidden="true" style="width:270px; height:270px; object-fit:contain; opacity:0.06;" />
-                </div>
-              ` : ''}
-
-              <div style="position:relative; z-index:10;">
-                <!-- Header: Upper-Left School Logo + Balanced School/Campus + Exam Title -->
-                <div dir="ltr" style="display:flex; align-items:center; gap:14px; border-bottom:2px solid #000000; padding-bottom:10px; margin-bottom:12px;">
-                  ${schoolLogo ? `<img src="${schoolLogo}" alt="School Logo" style="width:62px; height:62px; object-fit:contain; flex-shrink:0;" />` : ''}
-                  <div style="flex:1; text-align:center;">
-                    <div style="font-size:17pt; font-weight:bold; text-transform:uppercase; letter-spacing:0.5px; line-height:1.2;">
-                      ${escapeHtml(schoolName)}
-                    </div>
-                    ${campusName ? `<div style="font-size:10.5pt; margin-top:2px;">${escapeHtml(campusName)}</div>` : ''}
-                    <div style="font-size:12pt; font-weight:bold; margin-top:4px;">
-                      ${escapeHtml(paper.details.examName)}${paper.details.term ? ` (${escapeHtml(paper.details.term)})` : ''}
-                    </div>
-                    <div style="font-size:10.5pt; font-weight:bold; margin-top:2px;">
-                      Subject: ${escapeHtml(subjectDisplay)} &nbsp;|&nbsp; Class / Grade: ${escapeHtml(paper.details.className)}
-                      ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(paper.details.date)}` : ''}
-                    </div>
-                  </div>
-                  ${schoolLogo ? `<div style="width:62px; flex-shrink:0;"></div>` : ''}
-                </div>
-
-                <!-- Required 2-Row x 3-Column Student Information Table -->
-                <table style="width:100%; border-collapse:collapse; border:1px solid #000000; font-size:10.5pt; margin-bottom:12px;">
-                  <tbody>
-                    <tr>
-                      <td style="border:1px solid #000000; padding:6px 8px; width:34%;">
-                        <strong>${tLabels.nameLabel}</strong> _____________________
-                      </td>
-                      <td style="border:1px solid #000000; padding:6px 8px; width:33%;">
-                        <strong>${tLabels.rollLabel}</strong> _________________
-                      </td>
-                      <td style="border:1px solid #000000; padding:6px 8px; width:33%;">
-                        <strong>${tLabels.subjectLabel}</strong> ${escapeHtml(subjectDisplay)} (${escapeHtml(paper.details.className)})
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="border:1px solid #000000; padding:6px 8px;">
-                        <strong>${tLabels.timeLabel}</strong> ${escapeHtml(paper.details.timeAllowed)}
-                      </td>
-                      <td style="border:1px solid #000000; padding:6px 8px;">
-                        <strong>${tLabels.marksLabel}</strong> ${marksInfo.effectiveTotal}
-                      </td>
-                      <td style="border:1px solid #000000; padding:6px 8px;">
-                        <strong>${tLabels.teacherLabel}</strong> ${escapeHtml(teacherName)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-
-                <!-- Optional General Instructions -->
-                ${paper.details.instructions?.trim() ? `
-                  <div dir="${detectBlockDirection(paper.details.instructions, paper.details.language)}" class="${getBlockFontClass(paper.details.instructions, paper.details.language)}" style="border:1px solid #000000; padding:5px 9px; font-size:10pt; margin-bottom:14px;">
-                    <strong>Instructions:</strong> ${escapeHtml(paper.details.instructions)}
-                  </div>
-                ` : ''}
-
-                <!-- Selected Question Sections -->
-                <div style="display:flex; flex-direction:column; gap:16px;">
-                  ${paper.selectedTypes.map((typeId, sIdx) => {
-                    const qt = allTypes.find((t) => t.id === typeId);
-                    const cfg = paper.sectionConfigs[typeId];
-                    const secSubtotal = marksInfo.perSection[typeId]?.subtotal || 0;
-                    const questions = (paper.questionsBySection[typeId] || []).filter((q) => q.included);
-                    const prompt = tLabels.typePrompts[typeId] || qt?.name || '';
-
-                    return `
-                      <div>
-                        <!-- Section Heading -->
-                        <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1.5px solid #000000; padding-bottom:3px; margin-bottom:8px;">
-                          <div style="font-size:11.5pt; font-weight:bold;">
-                            Q.${sIdx + 1}: ${escapeHtml(qt?.name || typeId)} &mdash; <span style="font-weight:normal;">${escapeHtml(prompt)}</span>
-                            ${cfg.choiceRule ? `<span style="font-style:italic; font-weight:bold; font-size:10pt; margin-left:6px;">(${escapeHtml(cfg.choiceRule)})</span>` : ''}
-                          </div>
-                          <div style="font-size:10.5pt; font-weight:bold; white-space:nowrap; margin-left:10px;">
-                            (${cfg.attemptCount} &times; ${cfg.marksPerQuestion} = ${secSubtotal})
-                          </div>
-                        </div>
-
-                        ${questions.length === 0 ? `
-                          <div style="font-size:10pt; font-style:italic; color:#555555;">[No questions added to this section yet]</div>
-                        ` : `
-                          <div style="display:flex; flex-direction:column; gap:10px;">
-                            ${questions.map((q, qIdx) => {
-                              const qDir = detectBlockDirection(q.text, paper.details.language);
-                              const qFont = getBlockFontClass(q.text, paper.details.language);
-                              return `
-                                <div dir="${qDir}" class="question-keep-together ${qFont}" style="font-size:11pt; line-height:1.55;">
-                                  <div>
-                                    <strong>(${qIdx + 1})</strong> ${escapeHtml(q.text)}
-                                  </div>
-
-                                  <!-- MCQ Options: Clean spacing, wraps on narrow screens, NO response bubbles -->
-                                  ${typeId === 'mcq' && q.options?.length ? `
-                                    <div style="margin-top:4px; padding-left:22px; padding-right:22px; display:flex; flex-wrap:wrap; column-gap:28px; row-gap:5px; font-size:10.5pt;">
-                                      ${q.options.map((opt, oIdx) => `
-                                        <span style="display:inline-block;"><strong>(${String.fromCharCode(65 + oIdx)})</strong> ${escapeHtml(opt)}</span>
-                                      `).join('')}
-                                    </div>
-                                  ` : ''}
-
-                                  <!-- Match Columns Table -->
-                                  ${typeId === 'match_columns' && q.matchPairs?.length ? `
-                                    <table style="width:85%; margin-top:6px; border-collapse:collapse; border:1px solid #000000; font-size:10.5pt;">
-                                      <thead>
-                                        <tr>
-                                          <th style="border:1px solid #000000; padding:4px 8px; text-align:left;">Column A</th>
-                                          <th style="border:1px solid #000000; padding:4px 8px; text-align:left;">Column B</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        ${q.matchPairs.map((pair) => `
-                                          <tr>
-                                            <td style="border:1px solid #000000; padding:4px 8px;">${escapeHtml(pair.left)}</td>
-                                            <td style="border:1px solid #000000; padding:4px 8px;">${escapeHtml(pair.right)}</td>
-                                          </tr>
-                                        `).join('')}
-                                      </tbody>
-                                    </table>
-                                  ` : ''}
-
-                                  <!-- Diagram Image -->
-                                  ${typeId === 'label_diagram' && q.diagram ? `
-                                    <div style="margin:6px 0 6px 22px;">
-                                      <img src="${q.diagram}" alt="Diagram" style="max-height:180px; object-fit:contain; border:1px solid #000000; padding:4px;" />
-                                    </div>
-                                  ` : ''}
-
-                                  <!-- Configurable Answer Lines -->
-                                  ${Number(cfg.answerLines) > 0 ? `
-                                    <div style="margin-top:6px; padding-left:22px; padding-right:10px;">
-                                      ${Array.from({ length: Number(cfg.answerLines) }).map(() => `
-                                        <div style="border-bottom:1px solid #000000; height:22px;"></div>
-                                      `).join('')}
-                                    </div>
-                                  ` : ''}
-                                </div>
-                              `;
-                            }).join('')}
-                          </div>
-                        `}
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-
-              <!-- End-of-Paper Signature Footer -->
-              <div dir="ltr" style="position:relative; z-index:10; margin-top:36px; padding-top:8px; border-top:1px solid #000000; font-size:9.5pt; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
-                <div><strong>Made by ${escapeHtml(teacherName)}</strong></div>
-                <div>Checked by: Signature __________________</div>
-                <div>Rechecked by: Signature __________________</div>
-              </div>
-            </div>
+            ${sheetHTML}
           </div>
 
           <div class="flex justify-between items-center">
@@ -3044,6 +3816,13 @@
     }
 
     function exportPaperAsPDF() {
+      const isCompact = (state.activePaper?.details?.paperFormat || 'format1') === 'format2';
+      const styleEl = document.getElementById('dynamic-print-page-style');
+      if (styleEl) {
+        styleEl.textContent = isCompact
+          ? '@media print { @page { size: A4 portrait; margin: 5mm 6mm; } }'
+          : '@media print { @page { size: A4 portrait; margin: 12mm 14mm; } }';
+      }
       showToast('Opening A4 Print dialog — choose "Save as PDF" to download your PDF file.', 'info');
       setTimeout(() => window.print(), 250);
     }
@@ -3051,6 +3830,7 @@
     function exportPaperAsWord() {
       const paperEl = document.getElementById('printable-a4-paper');
       if (!paperEl) return;
+      const isCompact = (state.activePaper?.details?.paperFormat || 'format1') === 'format2';
       const subj = state.activePaper.details.subject === 'Other' && state.activePaper.details.customSubject
         ? state.activePaper.details.customSubject
         : state.activePaper.details.subject;
@@ -3063,10 +3843,11 @@
           <meta charset="utf-8" />
           <title>${escapeHtml(subj)} - ${escapeHtml(state.activePaper.details.examName)}</title>
           <style>
-            @page { size: A4 portrait; margin: 14mm; }
+            @page { size: A4 portrait; margin: ${isCompact ? '6mm 7mm' : '14mm'}; }
             body { font-family: "Times New Roman", "Noto Nastaliq Urdu", "Amiri", serif; color: #000000; background: #ffffff; }
             table { border-collapse: collapse; width: 100%; }
-            td, th { border: 1px solid #000000; padding: 5px 8px; }
+            td, th { border: 1px solid #000000; padding: ${isCompact ? '3px 6px' : '5px 8px'}; }
+            .compact-outer-frame { border: 1.25px solid #000000; padding: 10px 14px; }
           </style>
         </head>
         <body>
@@ -3079,7 +3860,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${subj.replace(/\s+/g, '_')}_${state.activePaper.details.className.replace(/\s+/g, '_')}_Paper.doc`;
+      a.download = `${subj.replace(/\s+/g, '_')}_${state.activePaper.details.className.replace(/\s+/g, '_')}_${isCompact ? 'Format2' : 'Format1'}_Paper.doc`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Word (.doc) exam paper downloaded.', 'success');
