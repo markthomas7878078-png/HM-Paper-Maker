@@ -2282,7 +2282,7 @@
           className: 'Grade 9',
           examName: 'Midterm Examination',
           language: 'English',
-          date: new Date().toISOString().slice(0, 10),
+          date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
           term: '2026-2027',
           timeAllowed: '2 Hours',
           useAutoTotal: true,
@@ -3404,8 +3404,14 @@
       if (paperLang === 'Arabic') return 'font-paper-ar';
       return 'font-paper-ur';
     }
-
+function formatPaperDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = String(dateStr).split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
     // FORMAT 1: CLASSIC BOXED A4 LAYOUT (PRESERVED IN FULL)
+    
     function buildFormat1SheetHTML(paper, marksInfo, tLabels, subjectDisplay, teacherName, schoolName, campusName, schoolLogo, allTypes) {
       return `
         <div id="printable-a4-paper" dir="${tLabels.dir}" class="a4-sheet ${tLabels.fontClass} flex flex-col justify-between">
@@ -3430,7 +3436,7 @@
                 </div>
                 <div style="font-size:10.5pt; font-weight:bold; margin-top:2px;">
                   Subject: ${escapeHtml(subjectDisplay)} &nbsp;|&nbsp; Class / Grade: ${escapeHtml(paper.details.className)}
-                  ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(paper.details.date)}` : ''}
+${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(formatPaperDate(paper.details.date))}` : ''}
                 </div>
               </div>
               ${schoolLogo ? `<div style="width:62px; flex-shrink:0;"></div>` : ''}
@@ -3637,7 +3643,7 @@
                 <span><strong>${tLabels.studentNameLabel}</strong> ______________________</span>
                 <span><strong>${tLabels.rollLabel}</strong> _______</span>
                 <span><strong>${tLabels.sectionLabel}</strong> _____</span>
-                <span><strong>${tLabels.dateLabel}</strong> ${paper.details.date ? escapeHtml(paper.details.date) : '_________'}</span>
+               <span><strong>${tLabels.dateLabel}</strong> ${paper.details.date ? escapeHtml(formatPaperDate(paper.details.date)) : '_________'}</span>
                 <span><strong>${tLabels.marksObtainedLabel}</strong> _____ / ${marksInfo.effectiveTotal}</span>
               </div>
 
