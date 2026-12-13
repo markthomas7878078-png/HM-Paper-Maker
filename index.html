@@ -3924,31 +3924,43 @@ function exportPaperAsPDF() {
       const cls = (state.activePaper.details.className || 'Class').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `${subj}_${cls}_${isCompact ? 'Format2' : 'Format1'}_Paper.pdf`;
 
-      // Direct PDF download using html2pdf.js
       if (typeof html2pdf !== 'undefined') {
         showToast('Generating PDF file...', 'info');
+
+        // Clone paper at exact A4 width with no extra margins or shadows
+        const clone = paperEl.cloneNode(true);
+        clone.style.width = '210mm';
+        clone.style.maxWidth = '210mm';
+        clone.style.minHeight = 'auto';
+        clone.style.height = 'auto';
+        clone.style.margin = '0';
+        clone.style.boxShadow = 'none';
+        clone.style.transform = 'none';
+        clone.style.boxSizing = 'border-box';
+
         const opt = {
-          margin: isCompact ? [5, 6, 5, 6] : [10, 12, 10, 12],
+          margin: 0,
           filename: filename,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            windowWidth: 794,
+            scrollX: 0,
+            scrollY: 0
+          },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+          pagebreak: { mode: ['css', 'legacy'] }
         };
-        html2pdf().set(opt).from(paperEl).save().then(() => {
+
+        html2pdf().set(opt).from(clone).save().then(() => {
           showToast('PDF exam paper downloaded.', 'success');
         }).catch(() => {
           showToast('Direct PDF failed — opening Print dialog instead.', 'info');
           window.print();
         });
       } else {
-        // Offline fallback if CDN library didn't load
-        const styleEl = document.getElementById('dynamic-print-page-style');
-        if (styleEl) {
-          styleEl.textContent = isCompact
-            ? '@media print { @page { size: A4 portrait; margin: 5mm 6mm; } }'
-            : '@media print { @page { size: A4 portrait; margin: 12mm 14mm; } }';
-        }
         window.print();
       }
     }
@@ -3964,6 +3976,62 @@ function exportPaperAsPDF() {
       const subjSafe = subjRaw.replace(/[^a-zA-Z0-9_-]/g, '_');
       const clsSafe = (state.activePaper.details.className || 'Class').replace(/[^a-zA-Z0-9_-]/g, '_');
 
+      // Clone and convert flex/grid layouts into Word-compatible tables
+      const clone = paperEl.cloneNode(true);
+
+      // 1. Remove absolute watermark divs (Word cannot render them properly)
+      clone.querySelectorAll('div').forEach(div => {
+        if (div.style.position === 'absolute') div.remove();
+      });
+
+      // 2. Convert 2-column CSS grids into 2-column borderless Word tables
+      clone.querySelectorAll('div').forEach(el => {
+        const styleAttr = el.getAttribute('style') || '';
+        if (styleAttr.includes('display:grid') || styleAttr.includes('display: grid')) {
+          const children = Array.from(el.children);
+          const table = document.createElement('table');
+          table.setAttribute('style', 'width:100%; border-collapse:collapse; border:none; margin-bottom:6px;');
+          for (let i = 0; i < children.length; i += 2) {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 8px 3px 0;');
+            td1.innerHTML = children[i] ? children[i].innerHTML : '';
+            const td2 = document.createElement('td');
+            td2.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 0 3px 8px;');
+            td2.innerHTML = children[i + 1] ? children[i + 1].innerHTML : '';
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            table.appendChild(tr);
+          }
+          el.replaceWith(table);
+        }
+      });
+
+      // 3. Convert horizontal flex rows into single-row borderless Word tables
+      clone.querySelectorAll('div').forEach(el => {
+        const styleAttr = el.getAttribute('style') || '';
+        const isFlexRow = (styleAttr.includes('display:flex') || styleAttr.includes('display: flex')) &&
+                          !styleAttr.includes('flex-direction:column') &&
+                          !el.classList.contains('flex-col');
+        if (isFlexRow && el.children.length > 1) {
+          const children = Array.from(el.children);
+          const table = document.createElement('table');
+          const borderBottom = styleAttr.includes('border-bottom') ? 'border-bottom:1px solid #000000;' : '';
+          const borderTop = styleAttr.includes('border-top') ? 'border-top:1px solid #000000;' : '';
+          table.setAttribute('style', `width:100%; border-collapse:collapse; border:none; ${borderTop} ${borderBottom} margin-bottom:4px;`);
+          const tr = document.createElement('tr');
+          children.forEach((child, idx) => {
+            const td = document.createElement('td');
+            const align = idx === children.length - 1 ? 'right' : (idx === 0 ? 'left' : 'center');
+            td.setAttribute('style', `border:none; padding:2px 4px; vertical-align:middle; text-align:${align}; font-size:9.5pt;`);
+            td.innerHTML = child.outerHTML;
+            tr.appendChild(td);
+          });
+          table.appendChild(tr);
+          el.replaceWith(table);
+        }
+      });
+
       const docHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
@@ -3972,15 +4040,14 @@ function exportPaperAsPDF() {
           <meta charset="utf-8" />
           <title>${escapeHtml(subjRaw)} - ${escapeHtml(state.activePaper.details.examName)}</title>
           <style>
-            @page { size: A4 portrait; margin: ${isCompact ? '6mm 7mm' : '14mm'}; }
-            body { font-family: "Times New Roman", "Noto Nastaliq Urdu", "Amiri", serif; color: #000000; background: #ffffff; }
+            @page { size: A4 portrait; margin: ${isCompact ? '8mm 10mm' : '12mm 14mm'}; }
+            body { font-family: "Times New Roman", "Noto Nastaliq Urdu", "Amiri", serif; color: #000000; background: #ffffff; font-size: 10pt; }
             table { border-collapse: collapse; width: 100%; }
-            td, th { border: 1px solid #000000; padding: ${isCompact ? '3px 6px' : '5px 8px'}; }
             .compact-outer-frame { border: 1.25px solid #000000; padding: 10px 14px; }
           </style>
         </head>
         <body>
-          ${paperEl.innerHTML}
+          ${clone.innerHTML}
         </body>
         </html>
       `;
@@ -3996,7 +4063,6 @@ function exportPaperAsPDF() {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Word (.doc) exam paper downloaded.', 'success');
     }
-
     function exportTeacherAnswerKey() {
       const teacher = getCurrentTeacher();
       const subj = state.activePaper.details.subject === 'Other' && state.activePaper.details.customSubject
