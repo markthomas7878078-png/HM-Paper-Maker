@@ -2195,21 +2195,67 @@
             </button>
           </div>
 
-          <!-- Content Area -->
-          ${state.teacherTab === 'bank' ? `
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
-              <h2 class="font-extrabold text-slate-900">Your Saved Question Bank (${myBank.length})</h2>
+        ${state.teacherTab === 'bank' ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="font-extrabold text-slate-900">Bulk Question Bank &amp; Auto-Sequencer (${myBank.length} Saved)</h2>
+                  <p class="text-xs text-slate-500">Paste 50 or 500+ MCQs, Short, or Long questions — automatically numbered 1 to N and saved per Class, Subject &amp; Type.</p>
+                </div>
+              </div>
+
+              <form onsubmit="handleBulkBankSave(event)" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Class / Grade</label>
+                    <input type="text" id="bank-bulk-class" required value="Class 5" placeholder="e.g., Class 5, Grade 9"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Subject</label>
+                    <input type="text" id="bank-bulk-subject" required value="Science" placeholder="e.g., Science, Math"
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Question Type</label>
+                    <select id="bank-bulk-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                      ${getCombinedQuestionTypes().map((qt) => `<option value="${escapeHtml(qt.id)}">${escapeHtml(qt.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Paste Questions in Bulk (MCQs with A/B/C/D options, Short, or Long)</label>
+                  <textarea id="bank-bulk-text" rows="7" required
+                    placeholder="Example MCQ:&#10;Which planet is known as the Red Planet?&#10;- (A) Venus&#10;- (B) Mars&#10;- (C) Jupiter&#10;- (D) Saturn&#10;&#10;Or paste 50+ short/long questions one per line..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-extrabold shadow ${theme.primaryBtn}">
+                    Auto-Number (1..N) &amp; Save to Bank
+                  </button>
+                </div>
+              </form>
+
               ${myBank.length === 0 ? `
                 <div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-300 rounded-xl">
-                  Questions you save to your Question Bank during paper creation will appear here for one-click reuse.
+                  No bank questions saved yet. Paste your questions above to build your reusable library.
                 </div>
               ` : `
                 <div class="space-y-2">
-                  ${myBank.map((q) => `
+                  ${myBank.map((q, i) => `
                     <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
                       <div>
-                        <div class="text-[11px] font-bold uppercase text-slate-500">${escapeHtml(q.subject)} &bull; ${escapeHtml(q.typeId)}</div>
-                        <div class="text-sm font-medium text-slate-900 mt-0.5">${escapeHtml(q.text)}</div>
+                        <div class="text-[11px] font-bold uppercase text-slate-500">
+                          #${q.seqNo || (i + 1)} &bull; ${escapeHtml(q.className || 'General')} &bull; ${escapeHtml(q.subject || 'General')} &bull; ${escapeHtml(q.typeId)}
+                        </div>
+                        <div class="text-sm font-semibold text-slate-900 mt-0.5">${escapeHtml(q.text)}</div>
+                        ${q.options?.length ? `
+                          <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-3">
+                            ${q.options.map((o, oi) => `<span>(${String.fromCharCode(65 + oi)}) ${escapeHtml(o)}</span>`).join('')}
+                          </div>
+                        ` : ''}
                       </div>
                       <button type="button" onclick="deleteFromBank('${q.bankId}')" class="text-xs font-bold text-rose-600 hover:underline shrink-0">Remove</button>
                     </div>
@@ -2984,6 +3030,101 @@
 
             <!-- MANUAL QUESTION FORM -->
             <form onsubmit="handleSaveQuestionItem(event)" class="space-y-3 border-t border-slate-100 pt-4">
+          ${(() => {
+                const allBank = typeof getTeacherBankItems === 'function'
+                  ? getTeacherBankItems()
+                  : (Array.isArray(state.questionBank) ? state.questionBank : []);
+
+                const classes = [...new Set(
+                  allBank.map((q) => (q.className || 'General').trim()).filter(Boolean)
+                )].sort();
+
+                state.bankFilterClass = state.bankFilterClass || '';
+                state.bankFilterType = state.bankFilterType || '';
+
+                const typesForClass = state.bankFilterClass
+                  ? [...new Set(
+                      allBank
+                        .filter((q) => ((q.className || 'General').trim() === state.bankFilterClass))
+                        .map((q) => (q.typeId || 'mcq').trim())
+                        .filter(Boolean)
+                    )]
+                  : [];
+
+                const filteredQuestions = (state.bankFilterClass && state.bankFilterType)
+                  ? allBank.filter((q) =>
+                      ((q.className || 'General').trim() === state.bankFilterClass) &&
+                      ((q.typeId || 'mcq').trim() === state.bankFilterType)
+                    )
+                  : [];
+
+                return `
+                  <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                        Pick From Saved Bank (Class → Type → Question)
+                      </span>
+                      <button type="button" onclick="openBankPickerModal('${currentTypeId}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                        Browse / Random Pick
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">1. Select Class</label>
+                        <select
+                          onchange="state.bankFilterClass = this.value; state.bankFilterType = ''; render();"
+                          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+                          <option value="">-- Choose Class --</option>
+                          ${classes.map((cls) => `
+                            <option value="${escapeHtml(cls)}" ${state.bankFilterClass === cls ? 'selected' : ''}>
+                              ${escapeHtml(cls)}
+                            </option>
+                          `).join('')}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">2. Select Type</label>
+                        <select
+                          ${!state.bankFilterClass ? 'disabled' : ''}
+                          onchange="state.bankFilterType = this.value; render();"
+                          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold disabled:opacity-50">
+                          <option value="">
+                            ${state.bankFilterClass ? '-- Choose Type --' : '-- Select Class First --'}
+                          </option>
+                          ${typesForClass.map((t) => `
+                            <option value="${escapeHtml(t)}" ${state.bankFilterType === t ? 'selected' : ''}>
+                              ${escapeHtml(t.toUpperCase())}
+                            </option>
+                          `).join('')}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">
+                          3. Saved Questions (${filteredQuestions.length})
+                        </label>
+                        <select
+                          ${!(state.bankFilterClass && state.bankFilterType) ? 'disabled' : ''}
+                          onchange="if(this.value) { applyDropdownQuestionToForm(this.value); this.value=''; }"
+                          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold disabled:opacity-50">
+                          <option value="">
+                            ${(state.bankFilterClass && state.bankFilterType)
+                              ? '-- Select Question --'
+                              : '-- Select Class & Type First --'}
+                          </option>
+                          ${filteredQuestions.map((bq, idx) => `
+                            <option value="${escapeHtml(bq.bankId)}">
+                              #${bq.seqNo || (idx + 1)} ${escapeHtml(String(bq.text || '').slice(0, 65))}
+                            </option>
+                          `).join('')}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })()}
               ${['addition', 'subtraction', 'multiplication'].includes(currentTypeId) ? `
                 <div class="flex justify-end">
                   <button type="button" onclick="generateArithmeticProblems()" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">
@@ -3369,23 +3510,299 @@
       showToast('Saved to your Question Bank.', 'success');
     }
 
-    function importFromQuestionBank(typeId) {
+   function getTeacherBankItems(typeId = null, className = '', subjectName = '') {
       const teacher = getCurrentTeacher();
-      const matching = state.questionBank.filter(
-        (b) => normalizeEmail(b.teacherEmail) === normalizeEmail(teacher.email) && b.typeId === typeId
-      );
-      if (!matching.length) {
-        showToast('No saved Question Bank items match this question type yet.', 'info');
+      if (!teacher) return [];
+      const targetEmail = normalizeEmail(teacher.email);
+      return (state.questionBank || []).filter((item) => {
+        if (normalizeEmail(item.teacherEmail) !== targetEmail) return false;
+        if (typeId && item.typeId !== typeId) return false;
+        if (className && item.className && normalizeEmail(item.className) !== normalizeEmail(className)) return false;
+        if (subjectName && item.subject && normalizeEmail(item.subject) !== normalizeEmail(subjectName)) return false;
+        return true;
+      });
+    }
+
+    function parseBulkQuestionsText(rawText, typeId, className, subjectName) {
+      const teacher = getCurrentTeacher();
+      const lines = String(rawText || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      const results = [];
+      let current = null;
+
+      const stripLeadNumber = (str) =>
+        str.replace(/^(?:Q\.?\s*\d+[\).\:-]?|\(\s*(?:\d+\vert{}[ivxlcdm]+\vert{}[a-zA-Z])\s*\)|(?:\d+|[ivxlcdm]+)\s*[\).\:-])\s*/i, '').trim();
+
+      const optionMatchRegex = /^(?:[-*•]\s*)?\(?([A-Da-d])\)?[\).\:-]\s*(.+)$/;
+      const answerRegex = /^(?:ans(?:wer)?|key|correct)\s*[:=-]\s*\(?([A-Da-d])\)?/i;
+
+      const pushCurrent = () => {
+        if (!current) return;
+        const cleanText = stripLeadNumber(current.text);
+        if (!cleanText) return;
+        results.push({
+          bankId: `bank_${Date.now()}_${results.length}_${Math.random().toString(36).slice(2, 6)}`,
+          teacherEmail: teacher?.email || '',
+          className: (className || 'General').trim(),
+          subject: (subjectName || 'General').trim(),
+          typeId: typeId || 'short',
+          seqNo: results.length + 1,
+          text: cleanText,
+          options: typeId === 'mcq' ? current.options : [],
+          answerKey: current.answerKey || '',
+          createdAt: new Date().toISOString()
+        });
+      };
+
+      for (const line of lines) {
+        const ansMatch = line.match(answerRegex);
+        if (ansMatch && current) {
+          current.answerKey = ansMatch[1].toUpperCase();
+          continue;
+        }
+
+        const optMatch = line.match(optionMatchRegex);
+        if (typeId === 'mcq' && optMatch && current) {
+          current.options.push(optMatch[2].trim());
+          continue;
+        }
+
+        if (current) {
+          const startsNewNumbered = /^(?:Q\.?\s*\d+[\).\:-]?|\(\s*(?:\d+\vert{}[ivxlcdm]+)\s*\)|\d+\s*[\).\:-])\s+/i.test(line);
+          if (typeId === 'mcq') {
+            if (current.options.length >= 2 || startsNewNumbered) {
+              pushCurrent();
+              current = { text: line, options: [], answerKey: '' };
+            } else {
+              current.text += ' ' + line;
+            }
+          } else {
+            if (startsNewNumbered || current.text.length > 0) {
+              pushCurrent();
+              current = { text: line, options: [], answerKey: '' };
+            }
+          }
+        } else {
+          current = { text: line, options: [], answerKey: '' };
+        }
+      }
+
+      pushCurrent();
+      return results;
+    }
+
+    async function handleBulkBankSave(e) {
+      e.preventDefault();
+      const teacher = getCurrentTeacher();
+      if (!teacher) return;
+
+      const className = document.getElementById('bank-bulk-class')?.value.trim() || 'Class 5';
+      const subjectName = document.getElementById('bank-bulk-subject')?.value.trim() || 'Science';
+      const typeId = document.getElementById('bank-bulk-type')?.value || 'mcq';
+      const rawText = document.getElementById('bank-bulk-text')?.value || '';
+
+      if (!rawText.trim()) {
+        showToast('Please paste questions first.', 'error');
         return;
       }
-      const imported = matching.map((m) => ({
-        ...JSON.parse(JSON.stringify(m)),
-        id: `q_imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+
+      const parsed = parseBulkQuestionsText(rawText, typeId, className, subjectName);
+      if (!parsed.length) {
+        showToast('Could not detect any valid questions in the pasted text.', 'error');
+        return;
+      }
+
+      const targetEmail = normalizeEmail(teacher.email);
+      const existingSameGroup = state.questionBank.filter(
+        (q) =>
+          normalizeEmail(q.teacherEmail) === targetEmail &&
+          normalizeEmail(q.className || '') === normalizeEmail(className) &&
+          normalizeEmail(q.subject || '') === normalizeEmail(subjectName) &&
+          q.typeId === typeId
+      );
+
+      parsed.forEach((item, idx) => {
+        item.seqNo = existingSameGroup.length + idx + 1;
+      });
+
+      state.questionBank = [...parsed.reverse(), ...state.questionBank];
+      await dbSet('questionBank', state.questionBank);
+      showToast(`Saved ${parsed.length} sequenced questions (1–${parsed.length}) under ${className} • ${subjectName}.`, 'success');
+      render();
+    }
+
+    function openBankPickerModal(typeId) {
+      const paper = state.activePaper;
+      if (!paper) return;
+      const existingModal = document.getElementById('hm-bank-picker-modal');
+      if (existingModal) existingModal.remove();
+
+      const subjDefault = paper.details.subject === 'Other' && paper.details.customSubject
+        ? paper.details.customSubject
+        : paper.details.subject;
+      const classDefault = paper.details.className || '';
+      const neededCount = Number(paper.sectionConfigs[typeId]?.printCount) || 5;
+
+      const allTeacherItems = getTeacherBankItems(typeId);
+      const modal = document.createElement('div');
+      modal.id = 'hm-bank-picker-modal';
+      modal.className = 'fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5';
+
+      const renderListHtml = (filterClass, filterSubj, searchQuery) => {
+        const filtered = allTeacherItems.filter((item) => {
+          const okClass = !filterClass || normalizeEmail(item.className || '') === normalizeEmail(filterClass);
+          const okSubj = !filterSubj || normalizeEmail(item.subject || '') === normalizeEmail(filterSubj);
+          const okSearch = !searchQuery ||
+            String(item.text || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+            String(item.className || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+            String(item.subject || '').toLowerCase().includes(searchQuery.toLowerCase());
+          return okClass && okSubj && okSearch;
+        });
+
+        if (!filtered.length) {
+          return `<div class="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded-xl">No saved questions match this filter. Paste questions in the Question Bank tab or clear filters.</div>`;
+        }
+
+        return filtered.map((item, idx) => `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50/50 cursor-pointer">
+            <input type="checkbox" class="hm-bank-pick-cb w-4 h-4 mt-1 rounded accent-indigo-600 shrink-0" data-bank-id="${escapeHtml(item.bankId)}" />
+            <div class="flex-1 text-xs sm:text-sm text-slate-900">
+              <div class="font-bold">
+                <span class="text-indigo-700">#${item.seqNo || (idx + 1)}</span>
+                <span class="text-[11px] font-semibold text-slate-500 ml-1.5">[${escapeHtml(item.className || 'General')} • ${escapeHtml(item.subject || 'General')}]</span>
+              </div>
+              <div class="mt-0.5">${escapeHtml(item.text)}</div>
+              ${item.options?.length ? `
+                <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                  ${item.options.map((o, oi) => `<span>(${String.fromCharCode(65 + oi)}) ${escapeHtml(o)}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </label>
+        `).join('');
+      };
+
+      const uniqueClasses = [...new Set(allTeacherItems.map((i) => i.className).filter(Boolean))];
+      const uniqueSubjects = [...new Set(allTeacherItems.map((i) => i.subject).filter(Boolean))];
+
+      modal.innerHTML = `
+        <div class="bg-white text-slate-900 rounded-2xl border-2 border-amber-400 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-base text-slate-900">Select from Saved Question Bank</h3>
+              <p class="text-xs text-slate-500">Section target: <strong>${neededCount}</strong> questions • Check items or pick randomly</p>
+            </div>
+            <button type="button" onclick="document.getElementById('hm-bank-picker-modal')?.remove()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-bold">&times;</button>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="bank-pick-class" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="">All Classes</option>
+              ${uniqueClasses.map((c) => `<option value="${escapeHtml(c)}" ${normalizeEmail(c) === normalizeEmail(classDefault) ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+            <select id="bank-pick-subject" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="">All Subjects</option>
+              ${uniqueSubjects.map((s) => `<option value="${escapeHtml(s)}" ${normalizeEmail(s) === normalizeEmail(subjDefault) ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+            </select>
+            <input type="text" id="bank-pick-search" placeholder="Search question text..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+
+          <div id="bank-pick-list" class="p-4 overflow-y-auto space-y-2 flex-1">
+            ${renderListHtml('', '', '')}
+          </div>
+
+          <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="btn-bank-random" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold">
+              Auto-Pick ${neededCount} Random
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="document.getElementById('hm-bank-picker-modal')?.remove()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">
+                Cancel
+              </button>
+              <button type="button" id="btn-bank-insert-selected" class="px-4 py-2 rounded-xl hm-btn-gold text-xs font-extrabold">
+                Insert Selected Questions
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const refreshPicker = () => {
+        const cVal = document.getElementById('bank-pick-class')?.value || '';
+        const sVal = document.getElementById('bank-pick-subject')?.value || '';
+        const qVal = document.getElementById('bank-pick-search')?.value || '';
+        const listEl = document.getElementById('bank-pick-list');
+        if (listEl) listEl.innerHTML = renderListHtml(cVal, sVal, qVal);
+      };
+
+      document.getElementById('bank-pick-class')?.addEventListener('change', refreshPicker);
+      document.getElementById('bank-pick-subject')?.addEventListener('change', refreshPicker);
+      document.getElementById('bank-pick-search')?.addEventListener('input', refreshPicker);
+
+      document.getElementById('btn-bank-random')?.addEventListener('click', () => {
+        const cVal = document.getElementById('bank-pick-class')?.value || '';
+        const sVal = document.getElementById('bank-pick-subject')?.value || '';
+        const qVal = document.getElementById('bank-pick-search')?.value || '';
+        const pool = allTeacherItems.filter((item) => {
+          const okClass = !cVal || normalizeEmail(item.className || '') === normalizeEmail(cVal);
+          const okSubj = !sVal || normalizeEmail(item.subject || '') === normalizeEmail(sVal);
+          const okSearch = !qVal || String(item.text || '').toLowerCase().includes(qVal.toLowerCase());
+          return okClass && okSubj && okSearch;
+        });
+        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, neededCount);
+        insertBankItemsIntoSection(typeId, shuffled);
+        modal.remove();
+      });
+
+      document.getElementById('btn-bank-insert-selected')?.addEventListener('click', () => {
+        const checkedIds = Array.from(modal.querySelectorAll('.hm-bank-pick-cb:checked')).map((cb) => cb.getAttribute('data-bank-id'));
+        if (!checkedIds.length) {
+          showToast('Check at least one question to insert.', 'error');
+          return;
+        }
+        const chosen = allTeacherItems.filter((item) => checkedIds.includes(item.bankId));
+        insertBankItemsIntoSection(typeId, chosen);
+        modal.remove();
+      });
+    }
+
+    function insertBankItemsIntoSection(typeId, bankItems) {
+      if (!state.activePaper || !bankItems.length) return;
+      if (!state.activePaper.questionsBySection[typeId]) state.activePaper.questionsBySection[typeId] = [];
+      const mapped = bankItems.map((m, idx) => ({
+        id: `q_imp_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+        typeId: typeId,
+        subject: m.subject || state.activePaper.details.subject,
+        text: m.text,
+        options: Array.isArray(m.options) ? [...m.options] : [],
+        answerKey: m.answerKey || '',
         included: true
       }));
-      state.activePaper.questionsBySection[typeId].push(...imported);
-      showToast(`Imported ${imported.length} question(s) from Question Bank.`, 'success');
+      state.activePaper.questionsBySection[typeId].push(...mapped);
+      showToast(`Added ${mapped.length} question(s) from Question Bank.`, 'success');
       render();
+    }
+
+     function applyDropdownQuestionToForm(bankId) {
+      if (!bankId) return;
+      const bankList = typeof getTeacherBankItems === 'function'
+        ? getTeacherBankItems()
+        : (Array.isArray(state.questionBank) ? state.questionBank : []);
+      const found = bankList.find((q) => String(q.bankId) === String(bankId));
+      if (!found) return;
+      state.qForm.text = found.text || '';
+      state.qForm.options = found.options?.length ? [...found.options, '', '', '', ''].slice(0, 4) : ['', '', '', ''];
+      state.qForm.answerKey = found.answerKey || '';
+      if (typeof render === 'function') render();
+    }
+
+    function importFromQuestionBank(typeId) {
+      openBankPickerModal(typeId);
     }
 
     // =========================================================================
