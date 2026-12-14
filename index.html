@@ -2225,7 +2225,23 @@
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Paste Questions in Bulk (MCQs with A/B/C/D options, Short, or Long)</label>
+                  <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">
+                  <div class="mb-3">
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Chapter</label>
+                    <input
+                      id="bank-bulk-chapter"
+                      type="text"
+                      placeholder="e.g. Chapter 1 - Photosynthesis (optional, defaults to General)"
+                      oninput="state.bankDraftChapter = this.value"
+                      class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"
+                    />
+                  </div>
+
+                  <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">
+                  
+                  Paste Questions in Bulk (MCQs with A/B/C/D options, Short, or Long)</label>
+                  Paste Questions in Bulk (MCQs with A/B/C/D options, Short, or Long)</label>
+                  
                   <textarea id="bank-bulk-text" rows="7" required
                     placeholder="Example MCQ:&#10;Which planet is known as the Red Planet?&#10;- (A) Venus&#10;- (B) Mars&#10;- (C) Jupiter&#10;- (D) Saturn&#10;&#10;Or paste 50+ short/long questions one per line..."
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
@@ -3030,31 +3046,49 @@
 
             <!-- MANUAL QUESTION FORM -->
             <form onsubmit="handleSaveQuestionItem(event)" class="space-y-3 border-t border-slate-100 pt-4">
-          ${(() => {
+         ${(() => {
                 const allBank = typeof getTeacherBankItems === 'function'
                   ? getTeacherBankItems()
                   : (Array.isArray(state.questionBank) ? state.questionBank : []);
 
+                const getClassVal = (q) => (q.className || q.class || 'General').trim();
+                const getTypeVal = (q) => (q.typeId || q.type || 'mcq').trim();
+                const getChapterVal = (q) => (q.chapter || q.chapterName || q.unit || q.topic || 'General').trim();
+
                 const classes = [...new Set(
-                  allBank.map((q) => (q.className || 'General').trim()).filter(Boolean)
+                  allBank.map(getClassVal).filter(Boolean)
                 )].sort();
 
                 state.bankFilterClass = state.bankFilterClass || '';
                 state.bankFilterType = state.bankFilterType || '';
+                state.bankFilterChapter = state.bankFilterChapter || '';
 
                 const typesForClass = state.bankFilterClass
                   ? [...new Set(
                       allBank
-                        .filter((q) => ((q.className || 'General').trim() === state.bankFilterClass))
-                        .map((q) => (q.typeId || 'mcq').trim())
+                        .filter((q) => getClassVal(q) === state.bankFilterClass)
+                        .map(getTypeVal)
                         .filter(Boolean)
                     )]
                   : [];
 
-                const filteredQuestions = (state.bankFilterClass && state.bankFilterType)
+                const chaptersForClassAndType = (state.bankFilterClass && state.bankFilterType)
+                  ? [...new Set(
+                      allBank
+                        .filter((q) =>
+                          getClassVal(q) === state.bankFilterClass &&
+                          getTypeVal(q) === state.bankFilterType
+                        )
+                        .map(getChapterVal)
+                        .filter(Boolean)
+                    )].sort()
+                  : [];
+
+                const filteredQuestions = (state.bankFilterClass && state.bankFilterType && state.bankFilterChapter)
                   ? allBank.filter((q) =>
-                      ((q.className || 'General').trim() === state.bankFilterClass) &&
-                      ((q.typeId || 'mcq').trim() === state.bankFilterType)
+                      getClassVal(q) === state.bankFilterClass &&
+                      getTypeVal(q) === state.bankFilterType &&
+                      getChapterVal(q) === state.bankFilterChapter
                     )
                   : [];
 
@@ -3062,18 +3096,19 @@
                   <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="text-[10px] font-bold uppercase tracking-wide text-slate-600">
-                        Pick From Saved Bank (Class → Type → Question)
+                        PICK FROM SAVED BANK (CLASS → TYPE → CHAPTER → QUESTION)
                       </span>
                       <button type="button" onclick="openBankPickerModal('${currentTypeId}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
                         Browse / Random Pick
                       </button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                      <!-- 1. Select Class -->
                       <div>
                         <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">1. Select Class</label>
                         <select
-                          onchange="state.bankFilterClass = this.value; state.bankFilterType = ''; render();"
+                          onchange="state.bankFilterClass = this.value; state.bankFilterType = ''; state.bankFilterChapter = ''; render();"
                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
                           <option value="">-- Choose Class --</option>
                           ${classes.map((cls) => `
@@ -3084,11 +3119,12 @@
                         </select>
                       </div>
 
+                      <!-- 2. Select Type -->
                       <div>
                         <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">2. Select Type</label>
                         <select
                           ${!state.bankFilterClass ? 'disabled' : ''}
-                          onchange="state.bankFilterType = this.value; render();"
+                          onchange="state.bankFilterType = this.value; state.bankFilterChapter = ''; render();"
                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold disabled:opacity-50">
                           <option value="">
                             ${state.bankFilterClass ? '-- Choose Type --' : '-- Select Class First --'}
@@ -3101,22 +3137,43 @@
                         </select>
                       </div>
 
+                      <!-- 3. Select Chapter -->
                       <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">
-                          3. Saved Questions (${filteredQuestions.length})
-                        </label>
+                        <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">3. Select Chapter</label>
                         <select
                           ${!(state.bankFilterClass && state.bankFilterType) ? 'disabled' : ''}
-                          onchange="if(this.value) { applyDropdownQuestionToForm(this.value); this.value=''; }"
+                          onchange="state.bankFilterChapter = this.value; render();"
                           class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold disabled:opacity-50">
                           <option value="">
                             ${(state.bankFilterClass && state.bankFilterType)
-                              ? '-- Select Question --'
+                              ? '-- Choose Chapter --'
                               : '-- Select Class & Type First --'}
+                          </option>
+                          ${chaptersForClassAndType.map((ch) => `
+                            <option value="${escapeHtml(ch)}" ${state.bankFilterChapter === ch ? 'selected' : ''}>
+                              ${escapeHtml(ch)}
+                            </option>
+                          `).join('')}
+                        </select>
+                      </div>
+
+                      <!-- 4. Saved Questions -->
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-600 mb-0.5">
+                          4. Saved Questions (${filteredQuestions.length})
+                        </label>
+                        <select
+                          ${!(state.bankFilterClass && state.bankFilterType && state.bankFilterChapter) ? 'disabled' : ''}
+                          onchange="if(this.value) { applyDropdownQuestionToForm(this.value); this.value=''; }"
+                          class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold disabled:opacity-50">
+                          <option value="">
+                            ${(state.bankFilterClass && state.bankFilterType && state.bankFilterChapter)
+                              ? '-- Select Question --'
+                              : '-- Select Chapter First --'}
                           </option>
                           ${filteredQuestions.map((bq, idx) => `
                             <option value="${escapeHtml(bq.bankId)}">
-                              #${bq.seqNo || (idx + 1)} ${escapeHtml(String(bq.text || '').slice(0, 65))}
+                              #${bq.seqNo || (idx + 1)} ${escapeHtml(String(bq.text || '').slice(0, 60))}
                             </option>
                           `).join('')}
                         </select>
@@ -3596,12 +3653,17 @@
 
     async function handleBulkBankSave(e) {
       e.preventDefault();
-      const teacher = getCurrentTeacher();
+  const teacher = getCurrentTeacher();
       if (!teacher) return;
 
       const className = document.getElementById('bank-bulk-class')?.value.trim() || 'Class 5';
       const subjectName = document.getElementById('bank-bulk-subject')?.value.trim() || 'Science';
       const typeId = document.getElementById('bank-bulk-type')?.value || 'mcq';
+      const chapterName = (
+        document.getElementById('bank-bulk-chapter')?.value ||
+        state.bankDraftChapter ||
+        'General'
+      ).trim() || 'General';
       const rawText = document.getElementById('bank-bulk-text')?.value || '';
 
       if (!rawText.trim()) {
@@ -3609,7 +3671,10 @@
         return;
       }
 
-      const parsed = parseBulkQuestionsText(rawText, typeId, className, subjectName);
+      const parsed = parseBulkQuestionsText(rawText, typeId, className, subjectName).map((item) => ({
+        ...item,
+        chapter: item.chapter || chapterName
+      }));
       if (!parsed.length) {
         showToast('Could not detect any valid questions in the pasted text.', 'error');
         return;
