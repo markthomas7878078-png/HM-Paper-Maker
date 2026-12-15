@@ -4410,23 +4410,31 @@ function exportPaperAsPDF() {
       if (typeof html2pdf !== 'undefined') {
         showToast('Generating PDF file...', 'info');
 
-      // Create a clean A4 export clone
+   // Create a board-style A4 export clone
 const clone = paperEl.cloneNode(true);
 
+// Exact A4 page dimensions
 clone.style.width = '210mm';
-clone.style.maxWidth = '210mm';
 clone.style.minWidth = '210mm';
-clone.style.minHeight = 'auto';
+clone.style.maxWidth = '210mm';
+clone.style.minHeight = '297mm';
 clone.style.height = 'auto';
-clone.style.margin = '0 auto';
-clone.style.padding = isCompact ? '8mm 10mm' : '12mm 14mm';
+
+// Preserve original format-specific padding
+clone.style.padding = isCompact ? '6mm 7mm' : '14mm 15mm';
+
+clone.style.margin = '0';
 clone.style.boxSizing = 'border-box';
+clone.style.background = '#ffffff';
+clone.style.color = '#000000';
 clone.style.boxShadow = 'none';
+clone.style.border = '1px solid #000000';
 clone.style.transform = 'none';
 clone.style.position = 'relative';
 clone.style.left = 'auto';
 clone.style.right = 'auto';
-
+clone.style.display = 'block';
+        
         const opt = {
           margin: 0,
           filename: filename,
@@ -4442,7 +4450,7 @@ clone.style.right = 'auto';
     letterRendering: true
 },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
+          pagebreak: { mode: ['css'] }
         };
 
         html2pdf().set(opt).from(clone).save().then(() => {
