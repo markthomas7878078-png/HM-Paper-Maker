@@ -4536,83 +4536,124 @@ async function exportPaperAsPDF() {
 }
 
   function exportPaperAsWord() {
-      const paperEl = document.getElementById('printable-a4-paper');
-      if (!paperEl) return;
+    const paperEl = document.getElementById('printable-a4-paper');
+    if (!paperEl) return;
 
-      const isCompact = (state.activePaper?.details?.paperFormat || 'format1') === 'format2';
-      const subjRaw = state.activePaper.details.subject === 'Other' && state.activePaper.details.customSubject
-        ? state.activePaper.details.customSubject
-        : state.activePaper.details.subject;
-      const subjSafe = subjRaw.replace(/[^a-zA-Z0-9_-]/g, '_');
-      const clsSafe = (state.activePaper.details.className || 'Class').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const details = state.activePaper?.details || {};
+    const isCompact = (details.paperFormat || 'format1') === 'format2';
 
-      // Clone and convert flex/grid layouts into Word-compatible tables
-      const clone = paperEl.cloneNode(true);
+    const subjRaw = (details.subject === 'Other' && details.customSubject)
+        ? details.customSubject
+        : (details.subject || '');
 
-      // 1. Remove absolute watermark divs (Word cannot render them properly)
-      clone.querySelectorAll('div').forEach(div => {
+    const rawClass = String(
+        details.className || details.classGrade || details.grade || details.class || ''
+    ).trim();
+    const cleanClass = rawClass
+        ? (/^class\b/i.test(rawClass) ? rawClass.replace(/^class\s+/i, 'Class ') : `Class ${rawClass}`)
+        : '';
+
+    const cleanSubject = String(subjRaw).trim();
+
+    const rawExam = String(
+        details.examName || details.examTitle || details.assessmentName || details.assessmentTitle || details.term || details.title || ''
+    ).trim();
+    const year = String(details.year || new Date().getFullYear()).trim();
+
+    const titleWithYear = rawExam
+        ? (new RegExp(`\\b${year}\\b`).test(rawExam) ? rawExam : `${rawExam} ${year}`)
+        : `Assessment ${year}`;
+
+    const nameParts = [cleanClass, cleanSubject, titleWithYear]
+        .filter(Boolean)
+        .map(part => part.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim());
+
+    const filename = `${(nameParts.join(' ') || 'Exam_Paper')}.docx`;
+
+    // Clone and convert flex/grid layouts into Word-compatible tables
+    const clone = paperEl.cloneNode(true);
+
+    // 1. Remove absolute watermark divs (Word cannot render them properly)
+    clone.querySelectorAll('div').forEach(div => {
         if (div.style.position === 'absolute') div.remove();
-      });
+    });
 
-      // 2. Convert 2-column CSS grids into 2-column borderless Word tables
-      clone.querySelectorAll('div').forEach(el => {
+    // 2. Lock logo/image sizes so Word never blows them up
+    clone.querySelectorAll('img').forEach(img => {
+        const rect = img.getBoundingClientRect();
+        const isHeaderLogo = Boolean(img.closest('.compact-header, .paper-header, .school-logo, .logo-box')) ||
+            (rect.width > 0 && rect.width <= 160 && rect.height <= 160);
+        const size = isHeaderLogo ? 72 : Math.min(Math.max(Math.round(rect.width) || 64, 24), 140);
+
+        img.setAttribute('width', String(size));
+        img.setAttribute('height', String(size));
+        img.style.setProperty('width', `${size}px`, 'important');
+        img.style.setProperty('height', `${size}px`, 'important');
+        img.style.setProperty('max-width', `${size}px`, 'important');
+        img.style.setProperty('max-height', `${size}px`, 'important');
+        img.style.setProperty('object-fit', 'contain', 'important');
+    });
+
+    // 3. Convert 2-column CSS grids into 2-column borderless Word tables
+    clone.querySelectorAll('div').forEach(el => {
         const styleAttr = el.getAttribute('style') || '';
         if (styleAttr.includes('display:grid') || styleAttr.includes('display: grid')) {
-          const children = Array.from(el.children);
-          const table = document.createElement('table');
-          table.setAttribute('style', 'width:100%; border-collapse:collapse; border:none; margin-bottom:6px;');
-          for (let i = 0; i < children.length; i += 2) {
-            const tr = document.createElement('tr');
-            const td1 = document.createElement('td');
-            td1.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 8px 3px 0;');
-            td1.innerHTML = children[i] ? children[i].innerHTML : '';
-            const td2 = document.createElement('td');
-            td2.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 0 3px 8px;');
-            td2.innerHTML = children[i + 1] ? children[i + 1].innerHTML : '';
-            tr.appendChild(td1);
-            tr.appendChild(td2);
-            table.appendChild(tr);
-          }
-          el.replaceWith(table);
+            const children = Array.from(el.children);
+            const table = document.createElement('table');
+            table.setAttribute('style', 'width:100%; border-collapse:collapse; border:none; margin-bottom:6px;');
+            for (let i = 0; i < children.length; i += 2) {
+                const tr = document.createElement('tr');
+                const td1 = document.createElement('td');
+                td1.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 8px 3px 0;');
+                td1.innerHTML = children[i] ? children[i].innerHTML : '';
+                const td2 = document.createElement('td');
+                td2.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 0 3px 8px;');
+                td2.innerHTML = children[i + 1] ? children[i + 1].innerHTML : '';
+                tr.appendChild(td1);
+                tr.appendChild(td2);
+                table.appendChild(tr);
+            }
+            el.replaceWith(table);
         }
-      });
+    });
 
-      // 3. Convert horizontal flex rows into single-row borderless Word tables
-      clone.querySelectorAll('div').forEach(el => {
+    // 4. Convert horizontal flex rows into single-row borderless Word tables
+    clone.querySelectorAll('div').forEach(el => {
         const styleAttr = el.getAttribute('style') || '';
         const isFlexRow = (styleAttr.includes('display:flex') || styleAttr.includes('display: flex')) &&
-                          !styleAttr.includes('flex-direction:column') &&
-                          !el.classList.contains('flex-col');
+            !styleAttr.includes('flex-direction:column') &&
+            !el.classList.contains('flex-col');
         if (isFlexRow && el.children.length > 1) {
-          const children = Array.from(el.children);
-          const table = document.createElement('table');
-          const borderBottom = styleAttr.includes('border-bottom') ? 'border-bottom:1px solid #000000;' : '';
-          const borderTop = styleAttr.includes('border-top') ? 'border-top:1px solid #000000;' : '';
-          table.setAttribute('style', `width:100%; border-collapse:collapse; border:none; ${borderTop} ${borderBottom} margin-bottom:4px;`);
-          const tr = document.createElement('tr');
-          children.forEach((child, idx) => {
-            const td = document.createElement('td');
-            const align = idx === children.length - 1 ? 'right' : (idx === 0 ? 'left' : 'center');
-            td.setAttribute('style', `border:none; padding:2px 4px; vertical-align:middle; text-align:${align}; font-size:9.5pt;`);
-            td.innerHTML = child.outerHTML;
-            tr.appendChild(td);
-          });
-          table.appendChild(tr);
-          el.replaceWith(table);
+            const children = Array.from(el.children);
+            const table = document.createElement('table');
+            const borderBottom = styleAttr.includes('border-bottom') ? 'border-bottom:1px solid #000000;' : '';
+            const borderTop = styleAttr.includes('border-top') ? 'border-top:1px solid #000000;' : '';
+            table.setAttribute('style', `width:100%; border-collapse:collapse; border:none; ${borderTop} ${borderBottom} margin-bottom:4px;`);
+            const tr = document.createElement('tr');
+            children.forEach((child, idx) => {
+                const td = document.createElement('td');
+                const align = idx === children.length - 1 ? 'right' : (idx === 0 ? 'left' : 'center');
+                td.setAttribute('style', `border:none; padding:2px 4px; vertical-align:middle; text-align:${align}; font-size:9.5pt;`);
+                td.innerHTML = child.outerHTML;
+                tr.appendChild(td);
+            });
+            table.appendChild(tr);
+            el.replaceWith(table);
         }
-      });
+    });
 
-      const docHtml = `
+    const docHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
               xmlns="http://www.w3.org/TR/REC-html40">
         <head>
           <meta charset="utf-8" />
-          <title>${escapeHtml(subjRaw)} - ${escapeHtml(state.activePaper.details.examName)}</title>
+          <title>${escapeHtml(filename)}</title>
           <style>
             @page { size: A4 portrait; margin: ${isCompact ? '8mm 10mm' : '12mm 14mm'}; }
             body { font-family: "Times New Roman", "Noto Nastaliq Urdu", "Amiri", serif; color: #000000; background: #ffffff; font-size: 10pt; }
             table { border-collapse: collapse; width: 100%; }
+            img { max-width: 80px; max-height: 80px; }
             .compact-outer-frame { border: 1.25px solid #000000; padding: 10px 14px; }
           </style>
         </head>
@@ -4620,39 +4661,39 @@ async function exportPaperAsPDF() {
           ${clone.innerHTML}
         </body>
         </html>
-      `;
+    `;
 
     // Generate a genuine DOCX file
-if (typeof htmlDocx === 'undefined') {
-    showToast('DOCX library not loaded. Please refresh and try again.', 'error');
-    return;
-}
+    if (typeof htmlDocx === 'undefined') {
+        showToast('DOCX library not loaded. Please refresh and try again.', 'error');
+        return;
+    }
 
-try {
-    const blob = htmlDocx.asBlob(docHtml, {
-        orientation: 'portrait',
-        margins: isCompact
-            ? { top: 454, right: 567, bottom: 454, left: 567 }
-            : { top: 680, right: 794, bottom: 680, left: 794 }
-    });
+    try {
+        const blob = htmlDocx.asBlob(docHtml, {
+            orientation: 'portrait',
+            margins: isCompact
+                ? { top: 454, right: 567, bottom: 454, left: 567 }
+                : { top: 680, right: 794, bottom: 680, left: 794 }
+        });
 
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
 
-    a.href = url;
-    a.download = `${subjSafe}_${clsSafe}_${isCompact ? 'Format2' : 'Format1'}_Paper.docx`;
+        a.href = url;
+        a.download = filename;
 
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    showToast('Word (.docx) exam paper downloaded.', 'success');
-
-} catch (error) {
-    console.error('DOCX Export Error:', error);
-    showToast('Word export failed. Please try again.', 'error');
+        showToast('Word (.docx) exam paper downloaded.', 'success');
+    } catch (error) {
+        console.error('DOCX Export Error:', error);
+        showToast('Word export failed. Please try again.', 'error');
+    }
 }
     }
     function exportTeacherAnswerKey() {
