@@ -4397,74 +4397,101 @@ ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(formatPaperDate(paper.
     }
 
 function exportPaperAsPDF() {
-      const paperEl = document.getElementById('printable-a4-paper');
-      if (!paperEl) return;
+    const paperEl = document.getElementById('printable-a4-paper');
+    if (!paperEl) return;
 
-      const isCompact = (state.activePaper?.details?.paperFormat || 'format1') === 'format2';
-      const subj = (state.activePaper.details.subject === 'Other' && state.activePaper.details.customSubject
-        ? state.activePaper.details.customSubject
-        : state.activePaper.details.subject).replace(/[^a-zA-Z0-9_-]/g, '_');
-      const cls = (state.activePaper.details.className || 'Class').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const filename = `${subj}_${cls}_${isCompact ? 'Format2' : 'Format1'}_Paper.pdf`;
+    const details = state.activePaper?.details || {};
+    const isCompact = (details.paperFormat || 'format1') === 'format2';
 
-      if (typeof html2pdf !== 'undefined') {
-        showToast('Generating PDF file...', 'info');
+    const subject = (details.subject === 'Other' && details.customSubject)
+        ? details.customSubject
+        : (details.subject || 'Paper');
 
-   // Create a board-style A4 export clone
-const clone = paperEl.cloneNode(true);
+    const subj = subject.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const cls = (details.className || 'Class').replace(/[^a-zA-Z0-9_-]/g, '_');
 
-// Exact A4 page dimensions
-clone.style.width = '210mm';
-clone.style.minWidth = '210mm';
-clone.style.maxWidth = '210mm';
-clone.style.minHeight = '297mm';
-clone.style.height = 'auto';
+    const filename = `${subj}_${cls}_${isCompact ? 'Format2' : 'Format1'}_Paper.pdf`;
 
-// Preserve original format-specific padding
-clone.style.padding = isCompact ? '6mm 7mm' : '14mm 15mm';
-
-clone.style.margin = '0';
-clone.style.boxSizing = 'border-box';
-clone.style.background = '#ffffff';
-clone.style.color = '#000000';
-clone.style.boxShadow = 'none';
-clone.style.border = '1px solid #000000';
-clone.style.transform = 'none';
-clone.style.position = 'relative';
-clone.style.left = 'auto';
-clone.style.right = 'auto';
-clone.style.display = 'block';
-        
-        const opt = {
-          margin: 0,
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-       html2canvas: {
-    scale: 2,
-    useCORS: true,
-    logging: false,
-    backgroundColor: '#ffffff',
-    windowWidth: 1200,
-    scrollX: 0,
-    scrollY: 0,
-    letterRendering: true
-},
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css'] }
-        };
-
-        html2pdf().set(opt).from(clone).save().then(() => {
-          showToast('PDF exam paper downloaded.', 'success');
-        }).catch(() => {
-          showToast('Direct PDF failed — opening Print dialog instead.', 'info');
-          window.print();
-        });
-      } else {
+    if (typeof html2pdf === 'undefined') {
         window.print();
-      }
+        return;
     }
 
-    function exportPaperAsWord() {
+    showToast('Generating PDF file...', 'info');
+
+    const clone = paperEl.cloneNode(true);
+    clone.removeAttribute('id');
+
+    clone.style.setProperty('display', 'block', 'important');
+    clone.style.setProperty('width', '210mm', 'important');
+    clone.style.setProperty('min-width', '210mm', 'important');
+    clone.style.setProperty('max-width', '210mm', 'important');
+    clone.style.setProperty('min-height', '297mm', 'important');
+    clone.style.setProperty('height', 'auto', 'important');
+
+    clone.style.setProperty('margin', '0 auto', 'important');
+    clone.style.setProperty('padding', isCompact ? '6mm 7mm' : '14mm 15mm', 'important');
+
+    clone.style.setProperty('box-sizing', 'border-box', 'important');
+    clone.style.setProperty('position', 'relative', 'important');
+    clone.style.setProperty('left', 'auto', 'important');
+    clone.style.setProperty('right', 'auto', 'important');
+    clone.style.setProperty('transform', 'none', 'important');
+
+    clone.style.setProperty('box-shadow', 'none', 'important');
+    clone.style.setProperty('border', '1px solid #000000', 'important');
+    clone.style.setProperty('background', '#ffffff', 'important');
+    clone.style.setProperty('color', '#000000', 'important');
+
+    const opt = {
+        margin: [0, 0, 0, 0],
+        filename: filename,
+
+        image: {
+            type: 'jpeg',
+            quality: 0.98
+        },
+
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff',
+            windowWidth: 794,
+            width: 794,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            letterRendering: true
+        },
+
+        jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+        },
+
+        pagebreak: {
+            mode: ['css', 'legacy']
+        }
+    };
+
+    html2pdf().set(opt).from(clone).save().then(() => {
+        showToast('PDF exam paper downloaded.', 'success');
+    }).catch((error) => {
+        console.error('PDF export failed:', error);
+
+        showToast(
+            'Direct PDF failed — opening Print dialog instead.',
+            'info'
+        );
+
+        window.print();
+    });
+}
+
+  function exportPaperAsWord() {
       const paperEl = document.getElementById('printable-a4-paper');
       if (!paperEl) return;
 
