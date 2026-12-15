@@ -4535,7 +4535,7 @@ async function exportPaperAsPDF() {
     }
 }
 
-  function exportPaperAsWord() {
+ function exportPaperAsWord() {
     const paperEl = document.getElementById('printable-a4-paper');
     if (!paperEl) return;
 
@@ -4694,8 +4694,7 @@ async function exportPaperAsPDF() {
         console.error('DOCX Export Error:', error);
         showToast('Word export failed. Please try again.', 'error');
     }
-}
-    }
+}    }
     function exportTeacherAnswerKey() {
       const teacher = getCurrentTeacher();
       const subj = state.activePaper.details.subject === 'Other' && state.activePaper.details.customSubject
