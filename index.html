@@ -7,6 +7,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/html-docx-js@0.3.1/dist/html-docx.js"></script>
   <!-- Google Fonts: Playfair Display (Luxury Serif Brand), Inter (UI), Noto Nastaliq Urdu (Urdu RTL), Amiri (Arabic RTL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -4409,29 +4410,37 @@ function exportPaperAsPDF() {
       if (typeof html2pdf !== 'undefined') {
         showToast('Generating PDF file...', 'info');
 
-        // Clone paper at exact A4 width with no extra margins or shadows
-        const clone = paperEl.cloneNode(true);
-        clone.style.width = '210mm';
-        clone.style.maxWidth = '210mm';
-        clone.style.minHeight = 'auto';
-        clone.style.height = 'auto';
-        clone.style.margin = '0';
-        clone.style.boxShadow = 'none';
-        clone.style.transform = 'none';
-        clone.style.boxSizing = 'border-box';
+      // Create a clean A4 export clone
+const clone = paperEl.cloneNode(true);
+
+clone.style.width = '210mm';
+clone.style.maxWidth = '210mm';
+clone.style.minWidth = '210mm';
+clone.style.minHeight = 'auto';
+clone.style.height = 'auto';
+clone.style.margin = '0 auto';
+clone.style.padding = isCompact ? '8mm 10mm' : '12mm 14mm';
+clone.style.boxSizing = 'border-box';
+clone.style.boxShadow = 'none';
+clone.style.transform = 'none';
+clone.style.position = 'relative';
+clone.style.left = 'auto';
+clone.style.right = 'auto';
 
         const opt = {
           margin: 0,
           filename: filename,
           image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            logging: false,
-            windowWidth: 794,
-            scrollX: 0,
-            scrollY: 0
-          },
+       html2canvas: {
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    backgroundColor: '#ffffff',
+    windowWidth: 1200,
+    scrollX: 0,
+    scrollY: 0,
+    letterRendering: true
+},
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
           pagebreak: { mode: ['css', 'legacy'] }
         };
@@ -4534,16 +4543,38 @@ function exportPaperAsPDF() {
         </html>
       `;
 
-      const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${subjSafe}_${clsSafe}_${isCompact ? 'Format2' : 'Format1'}_Paper.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Word (.doc) exam paper downloaded.', 'success');
+    // Generate a genuine DOCX file
+if (typeof htmlDocx === 'undefined') {
+    showToast('DOCX library not loaded. Please refresh and try again.', 'error');
+    return;
+}
+
+try {
+    const blob = htmlDocx.asBlob(docHtml, {
+        orientation: 'portrait',
+        margins: isCompact
+            ? { top: 454, right: 567, bottom: 454, left: 567 }
+            : { top: 680, right: 794, bottom: 680, left: 794 }
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = `${subjSafe}_${clsSafe}_${isCompact ? 'Format2' : 'Format1'}_Paper.docx`;
+
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    showToast('Word (.docx) exam paper downloaded.', 'success');
+
+} catch (error) {
+    console.error('DOCX Export Error:', error);
+    showToast('Word export failed. Please try again.', 'error');
+}
     }
     function exportTeacherAnswerKey() {
       const teacher = getCurrentTeacher();
