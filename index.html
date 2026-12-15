@@ -4535,7 +4535,116 @@ async function exportPaperAsPDF() {
     }
 }
 
- function exportPaperAsWord() {
+async function exportPaperAsPDF() {
+    const paperEl = document.getElementById('printable-a4-paper');
+    if (!paperEl) return;
+
+    const details = state.activePaper?.details || {};
+
+    const rawClass = String(
+        details.className || details.classGrade || details.grade || details.class || ''
+    ).trim();
+    const cleanClass = rawClass
+        ? (/^class\b/i.test(rawClass) ? rawClass.replace(/^class\s+/i, 'Class ') : `Class ${rawClass}`)
+        : '';
+
+    const rawSubject = (details.subject === 'Other' && details.customSubject)
+        ? details.customSubject
+        : (details.subject || '');
+    const cleanSubject = String(rawSubject).trim();
+
+    const rawExam = String(
+        details.examName || details.examTitle || details.assessmentName || details.assessmentTitle || details.term || details.title || ''
+    ).trim();
+    const year = String(details.year || new Date().getFullYear()).trim();
+
+    const titleWithYear = rawExam
+        ? (new RegExp(`\\b${year}\\b`).test(rawExam) ? rawExam : `${rawExam} ${year}`)
+        : `Assessment ${year}`;
+
+    const nameParts = [cleanClass, cleanSubject, titleWithYear]
+        .filter(Boolean)
+        .map(part => part.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim());
+
+    const filename = `${(nameParts.join(' ') || 'Paper')}.pdf`;
+
+    if (typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+    }
+
+    showToast('Generating PDF file...', 'info');
+
+    const scrollWrapper = paperEl.closest('.a4-scroll-wrapper');
+    const prevScrollLeft = scrollWrapper ? scrollWrapper.scrollLeft : 0;
+    if (scrollWrapper) scrollWrapper.scrollLeft = 0;
+
+    const prevShadow = paperEl.style.boxShadow;
+    const prevBorder = paperEl.style.border;
+    const prevMargin = paperEl.style.margin;
+
+    paperEl.style.boxShadow = 'none';
+    paperEl.style.border = 'none';
+    paperEl.style.margin = '0 auto';
+
+    const opt = {
+        margin: [4, 4, 4, 4],
+        filename: filename,
+        image: {
+            type: 'jpeg',
+            quality: 0.98
+        },
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            logging: false,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0
+        },
+        jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+        },
+        pagebreak: {
+            mode: ['css', 'legacy'],
+            avoid: ['.question-keep-together']
+        }
+    };
+
+    try {
+        const worker = html2pdf().set(opt).from(paperEl).toPdf();
+        const pdf = await worker.get('pdf');
+
+        if (pdf.internal.getNumberOfPages() > 1) {
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const pxPerMm = (paperEl.getBoundingClientRect().width || 794) / 210;
+            const contentHeightMm = paperEl.scrollHeight / pxPerMm;
+
+            if (contentHeightMm <= pageHeight + 10) {
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+            }
+        }
+
+        await worker.save();
+        showToast('PDF exam paper downloaded.', 'success');
+    } catch (error) {
+        console.error('PDF export failed:', error);
+        showToast('Direct PDF failed — opening Print dialog instead.', 'info');
+        window.print();
+    } finally {
+        paperEl.style.boxShadow = prevShadow;
+        paperEl.style.border = prevBorder;
+        paperEl.style.margin = prevMargin;
+        if (scrollWrapper) scrollWrapper.scrollLeft = prevScrollLeft;
+    }
+}
+
+function exportPaperAsWord() {
     const paperEl = document.getElementById('printable-a4-paper');
     if (!paperEl) return;
 
@@ -4570,15 +4679,14 @@ async function exportPaperAsPDF() {
 
     const filename = `${(nameParts.join(' ') || 'Exam_Paper')}.docx`;
 
-    // Clone and convert flex/grid layouts into Word-compatible tables
     const clone = paperEl.cloneNode(true);
 
-    // 1. Remove absolute watermark divs (Word cannot render them properly)
+    // 1. Remove absolute watermark divs
     clone.querySelectorAll('div').forEach(div => {
         if (div.style.position === 'absolute') div.remove();
     });
 
-    // 2. Lock logo/image sizes so Word never blows them up
+    // 2. Lock logo/image dimensions so Word never distorts them
     clone.querySelectorAll('img').forEach(img => {
         const rect = img.getBoundingClientRect();
         const isHeaderLogo = Boolean(img.closest('.compact-header, .paper-header, .school-logo, .logo-box')) ||
@@ -4594,7 +4702,7 @@ async function exportPaperAsPDF() {
         img.style.setProperty('object-fit', 'contain', 'important');
     });
 
-    // 3. Convert 2-column CSS grids into 2-column borderless Word tables
+    // 3. Convert 2-column CSS grids into Word-compatible tables
     clone.querySelectorAll('div').forEach(el => {
         const styleAttr = el.getAttribute('style') || '';
         if (styleAttr.includes('display:grid') || styleAttr.includes('display: grid')) {
@@ -4617,7 +4725,7 @@ async function exportPaperAsPDF() {
         }
     });
 
-    // 4. Convert horizontal flex rows into single-row borderless Word tables
+    // 4. Convert horizontal flex rows into single-row Word tables
     clone.querySelectorAll('div').forEach(el => {
         const styleAttr = el.getAttribute('style') || '';
         const isFlexRow = (styleAttr.includes('display:flex') || styleAttr.includes('display: flex')) &&
@@ -4663,7 +4771,6 @@ async function exportPaperAsPDF() {
         </html>
     `;
 
-    // Generate a genuine DOCX file
     if (typeof htmlDocx === 'undefined') {
         showToast('DOCX library not loaded. Please refresh and try again.', 'error');
         return;
@@ -4694,32 +4801,7 @@ async function exportPaperAsPDF() {
         console.error('DOCX Export Error:', error);
         showToast('Word export failed. Please try again.', 'error');
     }
-}    }
-    function exportTeacherAnswerKey() {
-      const teacher = getCurrentTeacher();
-      const subj = state.activePaper.details.subject === 'Other' && state.activePaper.details.customSubject
-        ? state.activePaper.details.customSubject
-        : state.activePaper.details.subject;
-      const mcqKeys = (state.activePaper.questionsBySection.mcq || []).filter((q) => q.included && q.answerKey);
-
-      const lines = [
-        'ANSWER KEY — TEACHER COPY ONLY (DO NOT DISTRIBUTE TO STUDENTS)',
-        `School: ${teacher?.profile?.schoolName || ''}`,
-        `Exam: ${state.activePaper.details.examName} | Subject: ${subj} | Class: ${state.activePaper.details.className}`,
-        `Prepared by: ${teacher?.profile?.teacherName || ''}`,
-        '====================================================================',
-        ...mcqKeys.map((q, i) => `Q${i + 1}. (${q.answerKey}) — ${q.text}`)
-      ];
-
-      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${subj.replace(/\s+/g, '_')}_TEACHER_ANSWER_KEY.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Separate Teacher Answer Key downloaded.', 'success');
-    }
+}
 
     // =========================================================================
     // 15. JSON BACKUP EXPORT & IMPORT (OFFLINE DEVICE TRANSFER)
