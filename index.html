@@ -4395,28 +4395,46 @@ ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(formatPaperDate(paper.
       `;
     }
 
-function exportPaperAsPDF() {
+async function exportPaperAsPDF() {
     const paperEl = document.getElementById('printable-a4-paper');
     if (!paperEl) return;
 
     const details = state.activePaper?.details || {};
     const isCompact = (details.paperFormat || 'format1') === 'format2';
 
-    const subject = (details.subject === 'Other' && details.customSubject)
+    const rawClass = String(
+        details.className || details.classGrade || details.grade || details.class || ''
+    ).trim();
+    const cleanClass = rawClass
+        ? (/^class\b/i.test(rawClass) ? rawClass.replace(/^class\s+/i, 'Class ') : `Class ${rawClass}`)
+        : '';
+
+    const rawSubject = (details.subject === 'Other' && details.customSubject)
         ? details.customSubject
-        : (details.subject || 'Paper');
+        : (details.subject || '');
+    const cleanSubject = String(rawSubject).trim();
 
-    const subj = subject.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const cls = (details.className || 'Class').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const rawExam = String(
+        details.examName || details.examTitle || details.assessmentName || details.assessmentTitle || details.term || details.title || ''
+    ).trim();
+    const year = String(details.year || new Date().getFullYear()).trim();
 
-    const filename = `${subj}_${cls}_${isCompact ? 'Format2' : 'Format1'}_Paper.pdf`;
+    const titleWithYear = rawExam
+        ? (new RegExp(`\\b${year}\\b`).test(rawExam) ? rawExam : `${rawExam} ${year}`)
+        : `Assessment ${year}`;
+
+    const nameParts = [cleanClass, cleanSubject, titleWithYear]
+        .filter(Boolean)
+        .map(part => part.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim());
+
+    const filename = `${(nameParts.join(' ') || 'Paper')}.pdf`;
 
     if (typeof html2pdf === 'undefined') {
         window.print();
         return;
     }
 
-  showToast('Generating PDF file...', 'info');
+    showToast('Generating PDF file...', 'info');
 
     const clone = paperEl.cloneNode(true);
     clone.removeAttribute('id');
@@ -4432,8 +4450,8 @@ function exportPaperAsPDF() {
     clone.style.setProperty('padding', isCompact ? '4mm 5mm' : '10mm 12mm', 'important');
 
     clone.style.setProperty('box-sizing', 'border-box', 'important');
-    clone.style.setProperty('position', 'relative', 'important');
-    clone.style.setProperty('left', '0', 'important');
+    clone.style.setProperty('position', 'fixed', 'important');
+    clone.style.setProperty('left', '-9999px', 'important');
     clone.style.setProperty('top', '0', 'important');
     clone.style.setProperty('transform', 'none', 'important');
 
@@ -4444,10 +4462,12 @@ function exportPaperAsPDF() {
 
     const innerFrame = clone.querySelector('.compact-outer-frame');
     if (innerFrame) {
-      innerFrame.style.setProperty('min-height', 'auto', 'important');
-      innerFrame.style.setProperty('height', 'auto', 'important');
-      innerFrame.style.setProperty('padding', '4mm 5mm', 'important');
+        innerFrame.style.setProperty('min-height', 'auto', 'important');
+        innerFrame.style.setProperty('height', 'auto', 'important');
+        innerFrame.style.setProperty('padding', '4mm 5mm', 'important');
     }
+
+    document.body.appendChild(clone);
 
     const opt = {
         margin: [0, 0, 0, 0],
@@ -4477,24 +4497,42 @@ function exportPaperAsPDF() {
             format: 'a4',
             orientation: 'portrait'
         },
-pagebreak: {
+
+        pagebreak: {
             mode: ['css', 'legacy'],
             avoid: ['.question-keep-together']
         }
     };
 
-    html2pdf().set(opt).from(clone).save().then(() => {
+    try {
+        const worker = html2pdf().from(clone).set(opt).toPdf();
+        const pdf = await worker.get('pdf');
+        const totalPages = pdf.internal.getNumberOfPages();
+
+        if (totalPages > 1) {
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const rectWidth = clone.getBoundingClientRect().width || 794;
+            const pxPerMm = rectWidth / 210;
+            const contentHeightMm = clone.scrollHeight / pxPerMm;
+
+            if (contentHeightMm <= pageHeight + 2) {
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    pdf.deletePage(pdf.internal.getNumberOfPages());
+                }
+            }
+        }
+
+        await worker.save();
         showToast('PDF exam paper downloaded.', 'success');
-    }).catch((error) => {
+    } catch (error) {
         console.error('PDF export failed:', error);
-
-        showToast(
-            'Direct PDF failed — opening Print dialog instead.',
-            'info'
-        );
-
+        showToast('Direct PDF failed — opening Print dialog instead.', 'info');
         window.print();
-    });
+    } finally {
+        if (clone.parentNode) {
+            clone.parentNode.removeChild(clone);
+        }
+    }
 }
 
   function exportPaperAsWord() {
