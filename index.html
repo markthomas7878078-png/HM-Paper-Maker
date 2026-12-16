@@ -1584,10 +1584,10 @@
                             </button>
                           ` : ''}
                           ${t.status === 'Active' ? `
-                            <button type="button" onclick="changeTeacherStatus('${escapeHtml(t.email)}', 'Suspended')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+                            <button type="button" onclick="changeTeacherStatus('${escapeHtml(t.email)}', 'Suspended')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
                               Suspend
                             </button>
-                            <button type="button" onclick="changeTeacherStatus('${escapeHtml(t.email)}', 'Revoked')" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                            <button type="button" onclick="changeTeacherStatus('${escapeHtml(t.email)}', 'Revoked')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
                               Revoke
                             </button>
                           ` : ''}
@@ -2162,7 +2162,7 @@
               <button type="button" onclick="navigate('teacher-profile')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
                 Profile / School Details
               </button>
-              <button type="button" onclick="exportPortalBackup()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
+              <button type="button" onclick="exportPortalBackup()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">
                 Export Backup
               </button>
               <label class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
@@ -2323,7 +2323,7 @@
                           <button type="button" onclick="openExistingPaper('${p.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${theme.primaryBtn}">
                             Open &amp; Edit
                           </button>
-                          <button type="button" onclick="deletePaper('${p.id}')" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-slate-200">
+                          <button type="button" onclick="deletePaper('${p.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-slate-200">
                             Delete
                           </button>
                         </div>
@@ -4061,7 +4061,7 @@ ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(formatPaperDate(paper.
           </div>
 
           <!-- End-of-Paper Signature Footer -->
-          <div dir="ltr" style="position:relative; z-index:10; margin-top:36px; padding-top:8px; border-top:1px solid #000000; font-size:9.5pt; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+          <div dir="ltr" style="position:relative; z-index:10; margin-top:auto; padding-top:10px; border-top:1px solid #000000; font-size:9.5pt; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
             <div><strong>Made by ${escapeHtml(teacherName)}</strong></div>
             <div>Checked by: Signature __________________</div>
             <div>Rechecked by: Signature __________________</div>
@@ -4299,7 +4299,7 @@ ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(formatPaperDate(paper.
             </div>
 
             <!-- Compact Single-Line Footer Inside Border -->
-            <div dir="ltr" style="position:relative; z-index:10; margin-top:14px; padding-top:4px; border-top:1px solid #000000; font-size:8.4pt; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <div dir="ltr" style="position:relative; z-index:10; margin-top:auto; padding-top:6px; border-top:1px solid #000000; font-size:8.4pt; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
               <span>Page 1 of 1</span>
               <span><strong>Prepared by:</strong> ${escapeHtml(teacherName)}</span>
               <span><strong>Checked by:</strong> ________________</span>
@@ -4356,215 +4356,297 @@ ${paper.details.date ? ` &nbsp;|&nbsp; Date: ${escapeHtml(formatPaperDate(paper.
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
               <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50">
                 <input type="checkbox" ${paper.details.showWatermark ? 'checked' : ''} onchange="updatePaperDetail('showWatermark', this.checked, true)" class="rounded accent-indigo-600" />
-                School Logo Watermark
+                Logo Watermark
               </label>
 
               ${selectedFormat === 'format2' ? `
                 <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer bg-slate-50">
                   <input type="checkbox" ${paper.details.compactShowLines ? 'checked' : ''} onchange="updatePaperDetail('compactShowLines', this.checked, true)" class="rounded accent-indigo-600" />
-                  Include Answer Lines
+                  Show Answer Lines
                 </label>
               ` : ''}
 
-              <button type="button" onclick="exportPaperAsPDF()" class="px-4 py-2.5 rounded-xl text-xs font-bold shadow ${theme.primaryBtn}">
-                Download PDF / Print A4
-              </button>
-
-              <button type="button" onclick="exportPaperAsWord()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow">
-                Download Word (.doc)
-              </button>
-
-              ${mcqKeys.length > 0 ? `
-                <button type="button" onclick="exportTeacherAnswerKey()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
-                  Answer Key (${mcqKeys.length})
-                </button>
-              ` : ''}
-
-              <button type="button" onclick="persistActivePaper('saved', false)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">
+              <button type="button" onclick="persistActivePaper('saved', false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
                 Save Final Paper
+              </button>
+              <button type="button" onclick="exportPaperAsPDF()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+                Download PDF
+              </button>
+              <button type="button" onclick="exportPaperAsWord()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+                Download Word (.docx)
+              </button>
+              <button type="button" onclick="triggerPrintA4()" class="px-4 py-2 rounded-xl text-xs font-bold shadow-sm ${theme.primaryBtn}">
+                Print A4 Paper
               </button>
             </div>
           </div>
 
-          <!-- Mobile swipe hint for full A4 sheet -->
-          <div class="sm:hidden text-center text-[11px] font-semibold text-amber-200/90 bg-slate-900/60 border border-amber-400/35 rounded-xl px-3 py-2">
-            Swipe left or right on the exam paper below to inspect the full A4 layout.
-          </div>
+          ${marksInfo.issues.length > 0 ? `
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+              <strong>Marks Warning:</strong> ${escapeHtml(marksInfo.issues[0])} You can still preview or adjust in Step 3.
+            </div>
+          ` : ''}
 
-        <!-- A4 PORTRAIT PRINTABLE SHEET -->
-          <div class="a4-scroll-wrapper pb-6">
+          <!-- A4 SHEET CONTAINER (FORMAT 1 OR FORMAT 2) -->
+          <div class="a4-scroll-wrapper pb-4">
             ${sheetHTML}
           </div>
 
-          <div class="flex justify-between items-center">
+          <!-- Separate Teacher Answer Key (Not part of student A4 sheet) -->
+          ${mcqKeys.length > 0 ? `
+            <div class="max-w-[210mm] mx-auto bg-white rounded-2xl border border-slate-200 p-4 text-xs text-slate-700 space-y-1">
+              <div class="font-extrabold text-slate-900 uppercase">Separate Teacher Answer Key (Not Printed on Student Sheet)</div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1">
+                ${mcqKeys.map((q, i) => `<span>Q${i + 1}: <strong>(${escapeHtml(q.answerKey)})</strong></span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="max-w-[210mm] mx-auto flex justify-between items-center pt-1">
             <button type="button" onclick="jumpToWizardStep(4)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
               &larr; Back to Edit Questions
+            </button>
+            <button type="button" onclick="navigate('teacher-dashboard')" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+              Done &amp; Return to Dashboard
             </button>
           </div>
         </div>
       `;
     }
 
-async function exportPaperAsPDF() {
-    const paperEl = document.getElementById('printable-a4-paper');
-    if (!paperEl) return;
+    function triggerPrintA4() {
+      const isCompact = (state.activePaper?.details?.paperFormat || 'format1') === 'format2';
+      const dynStyle = document.getElementById('dynamic-print-page-style');
+      if (isCompact) {
+        document.body.classList.add('print-compact-mode');
+        if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 5mm 6mm; } }';
+      } else {
+        document.body.classList.remove('print-compact-mode');
+        if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 10mm 12mm; } }';
+      }
+      persistActivePaper('saved', true);
+      window.print();
+    }
 
-    const details = state.activePaper?.details || {};
+    async function exportPaperAsPDF() {
+      const paperEl = document.getElementById('printable-a4-paper');
+      if (!paperEl) return;
 
-    const rawClass = String(
+      const details = state.activePaper?.details || {};
+      const isCompact = (details.paperFormat || 'format1') === 'format2';
+
+      const rawClass = String(
         details.className || details.classGrade || details.grade || details.class || ''
-    ).trim();
-    const cleanClass = rawClass
+      ).trim();
+      const cleanClass = rawClass
         ? (/^class\b/i.test(rawClass) ? rawClass.replace(/^class\s+/i, 'Class ') : `Class ${rawClass}`)
         : '';
 
-    const rawSubject = (details.subject === 'Other' && details.customSubject)
+      const rawSubject = (details.subject === 'Other' && details.customSubject)
         ? details.customSubject
         : (details.subject || '');
-    const cleanSubject = String(rawSubject).trim();
+      const cleanSubject = String(rawSubject).trim();
 
-    const rawExam = String(
+      const rawExam = String(
         details.examName || details.examTitle || details.assessmentName || details.assessmentTitle || details.term || details.title || ''
-    ).trim();
-    const year = String(details.year || new Date().getFullYear()).trim();
+      ).trim();
+      const year = String(details.year || new Date().getFullYear()).trim();
 
-    const titleWithYear = rawExam
+      const titleWithYear = rawExam
         ? (new RegExp(`\\b${year}\\b`).test(rawExam) ? rawExam : `${rawExam} ${year}`)
         : `Assessment ${year}`;
 
-    const nameParts = [cleanClass, cleanSubject, titleWithYear]
+      const nameParts = [cleanClass, cleanSubject, titleWithYear]
         .filter(Boolean)
         .map(part => part.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim());
 
-    const filename = `${(nameParts.join(' ') || 'Paper')}.pdf`;
+      const filename = `${(nameParts.join(' ') || 'Paper')}.pdf`;
 
-    if (typeof html2pdf === 'undefined') {
+      if (typeof html2pdf === 'undefined') {
         window.print();
         return;
-    }
+      }
 
-    showToast('Generating PDF file...', 'info');
+      showToast('Generating PDF file...', 'info');
 
-    const scrollWrapper = paperEl.closest('.a4-scroll-wrapper');
-    const prevScrollLeft = scrollWrapper ? scrollWrapper.scrollLeft : 0;
-    if (scrollWrapper) scrollWrapper.scrollLeft = 0;
+      const a4WidthPx = 794;
+      const a4MinHeightPx = 1122;
 
-    const prevShadow = paperEl.style.boxShadow;
-    const prevBorder = paperEl.style.border;
-    const prevMargin = paperEl.style.margin;
-    const prevWidth = paperEl.style.width;
+      const tempHost = document.createElement('div');
+      tempHost.style.cssText = [
+        'position:fixed',
+        'left:-10000px',
+        'top:0',
+        `width:${a4WidthPx}px`,
+        'background:#ffffff',
+        'margin:0',
+        'padding:0',
+        'z-index:-1',
+        'overflow:visible'
+      ].join(';');
 
-    paperEl.style.boxShadow = 'none';
-    paperEl.style.border = 'none';
-    paperEl.style.margin = '0 auto';
-    paperEl.style.width = '210mm';
+      const clone = paperEl.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.setProperty('width', `${a4WidthPx}px`, 'important');
+      clone.style.setProperty('min-width', `${a4WidthPx}px`, 'important');
+      clone.style.setProperty('max-width', `${a4WidthPx}px`, 'important');
+      clone.style.setProperty('min-height', `${a4MinHeightPx}px`, 'important');
+      clone.style.setProperty('margin', '0', 'important');
+      clone.style.setProperty('box-shadow', 'none', 'important');
+      clone.style.setProperty('border', 'none', 'important');
+      clone.style.setProperty('background', '#ffffff', 'important');
+      clone.style.setProperty('color', '#000000', 'important');
+      clone.style.setProperty('transform', 'none', 'important');
+      clone.style.setProperty('display', 'flex', 'important');
+      clone.style.setProperty('flex-direction', 'column', 'important');
+      clone.style.setProperty('justify-content', 'space-between', 'important');
 
-    const opt = {
-        margin: [6, 6, 6, 6],
-        filename: filename,
-        image: {
+      const frame = clone.querySelector('.compact-outer-frame');
+      if (frame) {
+        frame.style.setProperty('flex', '1 1 auto', 'important');
+        frame.style.setProperty('min-height', `${a4MinHeightPx - 44}px`, 'important');
+        frame.style.setProperty('display', 'flex', 'important');
+        frame.style.setProperty('flex-direction', 'column', 'important');
+        frame.style.setProperty('justify-content', 'space-between', 'important');
+      }
+
+      tempHost.appendChild(clone);
+      document.body.appendChild(tempHost);
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const opt = {
+          margin: 0,
+          filename: filename,
+          image: {
             type: 'jpeg',
             quality: 0.98
-        },
-        html2canvas: {
+          },
+          html2canvas: {
             scale: 2,
             useCORS: true,
             allowTaint: true,
             logging: false,
             backgroundColor: '#ffffff',
+            width: a4WidthPx,
+            windowWidth: a4WidthPx,
             scrollX: 0,
             scrollY: 0,
             x: 0,
             y: 0
-        },
-        jsPDF: {
+          },
+          jsPDF: {
             unit: 'mm',
             format: 'a4',
             orientation: 'portrait'
-        },
-        pagebreak: {
+          },
+          pagebreak: {
             mode: ['css', 'legacy'],
             avoid: ['.question-keep-together']
-        }
-    };
+          }
+        };
 
-    try {
-        const worker = html2pdf().set(opt).from(paperEl).toPdf();
+        const worker = html2pdf().set(opt).from(clone).toPdf();
         const pdf = await worker.get('pdf');
+        const canvas = await worker.get('canvas');
 
-        if (pdf.internal.getNumberOfPages() > 1) {
-            const pageHeight = pdf.internal.pageSize.getHeight();
-            const pxPerMm = (paperEl.getBoundingClientRect().width || 794) / 210;
-            const contentHeightMm = paperEl.scrollHeight / pxPerMm;
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const sideMarginMm = isCompact ? 6 : 8;
+        const topBottomMarginMm = isCompact ? 6 : 8;
+        const printableWidthMm = pageWidth - sideMarginMm * 2;
+        const printableHeightMm = pageHeight - topBottomMarginMm * 2;
 
-            if (contentHeightMm <= pageHeight + 10) {
-                while (pdf.internal.getNumberOfPages() > 1) {
-                    pdf.deletePage(pdf.internal.getNumberOfPages());
-                }
+        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+        const imgWidthMm = printableWidthMm;
+        const imgHeightMm = (canvas.height * imgWidthMm) / canvas.width;
+
+        const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || pdf.constructor;
+        if (JsPdfCtor) {
+          const centeredPdf = new JsPdfCtor({
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+          });
+
+          const totalPagesNeeded = Math.max(1, Math.ceil(imgHeightMm / printableHeightMm));
+
+          for (let pageIdx = 0; pageIdx < totalPagesNeeded; pageIdx++) {
+            if (pageIdx > 0) {
+              centeredPdf.addPage();
             }
+            const xOffsetMm = sideMarginMm + (printableWidthMm - imgWidthMm) / 2;
+            const yOffsetMm = topBottomMarginMm - pageIdx * printableHeightMm;
+            centeredPdf.addImage(imgData, 'JPEG', xOffsetMm, yOffsetMm, imgWidthMm, imgHeightMm);
+          }
+
+          centeredPdf.save(filename);
+        } else {
+          await worker.save();
         }
 
-        await worker.save();
         showToast('PDF exam paper downloaded.', 'success');
-    } catch (error) {
+      } catch (error) {
         console.error('PDF export failed:', error);
         showToast('Direct PDF failed — opening Print dialog instead.', 'info');
         window.print();
-    } finally {
-        paperEl.style.boxShadow = prevShadow;
-        paperEl.style.border = prevBorder;
-        paperEl.style.margin = prevMargin;
-        paperEl.style.width = prevWidth;
-        if (scrollWrapper) scrollWrapper.scrollLeft = prevScrollLeft;
+      } finally {
+        if (tempHost.parentNode) {
+          tempHost.parentNode.removeChild(tempHost);
+        }
+      }
     }
-}
-function exportPaperAsWord() {
-    const paperEl = document.getElementById('printable-a4-paper');
-    if (!paperEl) return;
 
-    const details = state.activePaper?.details || {};
-    const isCompact = (details.paperFormat || 'format1') === 'format2';
+    function exportPaperAsWord() {
+      const paperEl = document.getElementById('printable-a4-paper');
+      if (!paperEl) return;
 
-    const subjRaw = (details.subject === 'Other' && details.customSubject)
+      const details = state.activePaper?.details || {};
+      const isCompact = (details.paperFormat || 'format1') === 'format2';
+
+      const subjRaw = (details.subject === 'Other' && details.customSubject)
         ? details.customSubject
         : (details.subject || '');
 
-    const rawClass = String(
+      const rawClass = String(
         details.className || details.classGrade || details.grade || details.class || ''
-    ).trim();
-    const cleanClass = rawClass
+      ).trim();
+      const cleanClass = rawClass
         ? (/^class\b/i.test(rawClass) ? rawClass.replace(/^class\s+/i, 'Class ') : `Class ${rawClass}`)
         : '';
 
-    const cleanSubject = String(subjRaw).trim();
+      const cleanSubject = String(subjRaw).trim();
 
-    const rawExam = String(
+      const rawExam = String(
         details.examName || details.examTitle || details.assessmentName || details.assessmentTitle || details.term || details.title || ''
-    ).trim();
-    const year = String(details.year || new Date().getFullYear()).trim();
+      ).trim();
+      const year = String(details.year || new Date().getFullYear()).trim();
 
-    const titleWithYear = rawExam
+      const titleWithYear = rawExam
         ? (new RegExp(`\\b${year}\\b`).test(rawExam) ? rawExam : `${rawExam} ${year}`)
         : `Assessment ${year}`;
 
-    const nameParts = [cleanClass, cleanSubject, titleWithYear]
+      const nameParts = [cleanClass, cleanSubject, titleWithYear]
         .filter(Boolean)
         .map(part => part.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim());
 
-    const filename = `${(nameParts.join(' ') || 'Exam_Paper')}.docx`;
+      const filename = `${(nameParts.join(' ') || 'Exam_Paper')}.docx`;
 
-    const clone = paperEl.cloneNode(true);
+      const clone = paperEl.cloneNode(true);
 
-    // 1. Remove absolute watermark divs
-    clone.querySelectorAll('div').forEach(div => {
+      // 1. Remove absolute watermark divs
+      clone.querySelectorAll('div').forEach(div => {
         if (div.style.position === 'absolute') div.remove();
-    });
+      });
 
-    // 2. Lock logo/image dimensions so Word never distorts them
-    clone.querySelectorAll('img').forEach(img => {
+      // 2. Lock logo/image dimensions so Word never distorts them
+      clone.querySelectorAll('img').forEach(img => {
         const rect = img.getBoundingClientRect();
         const isHeaderLogo = Boolean(img.closest('.compact-header, .paper-header, .school-logo, .logo-box')) ||
-            (rect.width > 0 && rect.width <= 160 && rect.height <= 160);
+          (rect.width > 0 && rect.width <= 160 && rect.height <= 160);
         const size = isHeaderLogo ? 72 : Math.min(Math.max(Math.round(rect.width) || 64, 24), 140);
 
         img.setAttribute('width', String(size));
@@ -4574,57 +4656,73 @@ function exportPaperAsWord() {
         img.style.setProperty('max-width', `${size}px`, 'important');
         img.style.setProperty('max-height', `${size}px`, 'important');
         img.style.setProperty('object-fit', 'contain', 'important');
-    });
+      });
 
-    // 3. Convert 2-column CSS grids into Word-compatible tables
-    clone.querySelectorAll('div').forEach(el => {
+      // 3. Convert 2-column CSS grids into centered Word-compatible tables
+      clone.querySelectorAll('div').forEach(el => {
         const styleAttr = el.getAttribute('style') || '';
         if (styleAttr.includes('display:grid') || styleAttr.includes('display: grid')) {
-            const children = Array.from(el.children);
-            const table = document.createElement('table');
-            table.setAttribute('style', 'width:100%; border-collapse:collapse; border:none; margin-bottom:6px;');
-            for (let i = 0; i < children.length; i += 2) {
-                const tr = document.createElement('tr');
-                const td1 = document.createElement('td');
-                td1.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 8px 3px 0;');
-                td1.innerHTML = children[i] ? children[i].innerHTML : '';
-                const td2 = document.createElement('td');
-                td2.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 0 3px 8px;');
-                td2.innerHTML = children[i + 1] ? children[i + 1].innerHTML : '';
-                tr.appendChild(td1);
-                tr.appendChild(td2);
-                table.appendChild(tr);
-            }
-            el.replaceWith(table);
+          const children = Array.from(el.children);
+          const table = document.createElement('table');
+          table.setAttribute('align', 'center');
+          table.setAttribute('style', 'width:100%; margin:0 auto 6px auto; border-collapse:collapse; border:none;');
+          for (let i = 0; i < children.length; i += 2) {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 8px 3px 0;');
+            td1.innerHTML = children[i] ? children[i].innerHTML : '';
+            const td2 = document.createElement('td');
+            td2.setAttribute('style', 'width:50%; vertical-align:top; border:none; padding:2px 0 3px 8px;');
+            td2.innerHTML = children[i + 1] ? children[i + 1].innerHTML : '';
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            table.appendChild(tr);
+          }
+          el.replaceWith(table);
         }
-    });
+      });
 
-    // 4. Convert horizontal flex rows into single-row Word tables
-    clone.querySelectorAll('div').forEach(el => {
+      // 4. Convert horizontal flex rows into centered single-row Word tables
+      clone.querySelectorAll('div').forEach(el => {
         const styleAttr = el.getAttribute('style') || '';
         const isFlexRow = (styleAttr.includes('display:flex') || styleAttr.includes('display: flex')) &&
-            !styleAttr.includes('flex-direction:column') &&
-            !el.classList.contains('flex-col');
+          !styleAttr.includes('flex-direction:column') &&
+          !el.classList.contains('flex-col');
         if (isFlexRow && el.children.length > 1) {
-            const children = Array.from(el.children);
-            const table = document.createElement('table');
-            const borderBottom = styleAttr.includes('border-bottom') ? 'border-bottom:1px solid #000000;' : '';
-            const borderTop = styleAttr.includes('border-top') ? 'border-top:1px solid #000000;' : '';
-            table.setAttribute('style', `width:100%; border-collapse:collapse; border:none; ${borderTop} ${borderBottom} margin-bottom:4px;`);
-            const tr = document.createElement('tr');
-            children.forEach((child, idx) => {
-                const td = document.createElement('td');
-                const align = idx === children.length - 1 ? 'right' : (idx === 0 ? 'left' : 'center');
-                td.setAttribute('style', `border:none; padding:2px 4px; vertical-align:middle; text-align:${align}; font-size:9.5pt;`);
-                td.innerHTML = child.outerHTML;
-                tr.appendChild(td);
-            });
-            table.appendChild(tr);
-            el.replaceWith(table);
+          const children = Array.from(el.children);
+          const table = document.createElement('table');
+          table.setAttribute('align', 'center');
+          const borderBottom = styleAttr.includes('border-bottom') ? 'border-bottom:1px solid #000000;' : '';
+          const borderTop = styleAttr.includes('border-top') ? 'border-top:1px solid #000000;' : '';
+          table.setAttribute('style', `width:100%; margin:0 auto 4px auto; border-collapse:collapse; border:none; ${borderTop} ${borderBottom}`);
+          const tr = document.createElement('tr');
+          children.forEach((child, idx) => {
+            const td = document.createElement('td');
+            const align = idx === children.length - 1 ? 'right' : (idx === 0 ? 'left' : 'center');
+            td.setAttribute('style', `border:none; padding:2px 4px; vertical-align:middle; text-align:${align}; font-size:9.5pt;`);
+            td.innerHTML = child.outerHTML;
+            tr.appendChild(td);
+          });
+          table.appendChild(tr);
+          el.replaceWith(table);
         }
-    });
+      });
 
-    const docHtml = `
+      // 5. Extract signature footer and place it inside Word's native bottom footer region
+      let extractedFooterHtml = '';
+      const allDivs = Array.from(clone.querySelectorAll('div'));
+      const footerEl = allDivs.find(d =>
+        d.textContent &&
+        (d.textContent.includes('Checked by:') || d.textContent.includes('Prepared by:') || d.textContent.includes('Made by'))
+      );
+      if (footerEl) {
+        extractedFooterHtml = footerEl.outerHTML;
+        footerEl.remove();
+      }
+
+      const paperDir = paperEl.getAttribute('dir') || 'ltr';
+
+      const docHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:w="urn:schemas-microsoft-com:office:word"
               xmlns="http://www.w3.org/TR/REC-html40">
@@ -4632,30 +4730,56 @@ function exportPaperAsWord() {
           <meta charset="utf-8" />
           <title>${escapeHtml(filename)}</title>
           <style>
-            @page { size: A4 portrait; margin: ${isCompact ? '8mm 10mm' : '12mm 14mm'}; }
-            body { font-family: "Times New Roman", "Noto Nastaliq Urdu", "Amiri", serif; color: #000000; background: #ffffff; font-size: 10pt; }
-            table { border-collapse: collapse; width: 100%; }
+            @page {
+              size: A4 portrait;
+              margin: ${isCompact ? '10mm 12mm' : '12mm 14mm'};
+              mso-footer: f1;
+            }
+            body {
+              font-family: "Times New Roman", "Noto Nastaliq Urdu", "Amiri", serif;
+              color: #000000;
+              background: #ffffff;
+              font-size: 10pt;
+              margin: 0 auto;
+              text-align: ${paperDir === 'rtl' ? 'right' : 'left'};
+            }
+            table { border-collapse: collapse; width: 100%; margin: 0 auto; }
             img { max-width: 80px; max-height: 80px; }
-            .compact-outer-frame { border: 1.25px solid #000000; padding: 10px 14px; }
+            .compact-outer-frame { border: 1.25px solid #000000; padding: 10px 14px; margin: 0 auto; }
+            p.MsoFooter, div.MsoFooter {
+              margin: 0;
+              padding-top: 4px;
+              border-top: 1px solid #000000;
+              font-size: 8.5pt;
+              color: #000000;
+              text-align: center;
+            }
           </style>
         </head>
-        <body>
-          ${clone.innerHTML}
+        <body dir="${paperDir}">
+          <div style="width:100%; margin:0 auto;">
+            ${clone.innerHTML}
+          </div>
+          ${extractedFooterHtml ? `
+            <div style="mso-element:footer;" id="f1">
+              <p class="MsoFooter" dir="ltr">${extractedFooterHtml}</p>
+            </div>
+          ` : ''}
         </body>
         </html>
-    `;
+      `;
 
-    if (typeof htmlDocx === 'undefined') {
+      if (typeof htmlDocx === 'undefined') {
         showToast('DOCX library not loaded. Please refresh and try again.', 'error');
         return;
-    }
+      }
 
-    try {
+      try {
         const blob = htmlDocx.asBlob(docHtml, {
-            orientation: 'portrait',
-            margins: isCompact
-                ? { top: 454, right: 567, bottom: 454, left: 567 }
-                : { top: 680, right: 794, bottom: 680, left: 794 }
+          orientation: 'portrait',
+          margins: isCompact
+            ? { top: 567, right: 680, bottom: 567, left: 680 }
+            : { top: 680, right: 794, bottom: 680, left: 794 }
         });
 
         const url = URL.createObjectURL(blob);
@@ -4671,21 +4795,22 @@ function exportPaperAsWord() {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
         showToast('Word (.docx) exam paper downloaded.', 'success');
-    } catch (error) {
+      } catch (error) {
         console.error('DOCX Export Error:', error);
         showToast('Word export failed. Please try again.', 'error');
+      }
     }
-}
 
     // =========================================================================
-    // 15. JSON BACKUP EXPORT & IMPORT (OFFLINE DEVICE TRANSFER)
+    // 15. JSON BACKUP EXPORT & IMPORT
     // =========================================================================
     function exportPortalBackup() {
       const payload = {
-        app: 'HM Software Solutions - Paper Maker',
+        app: 'HM Software Solutions Paper Maker',
         exportedAt: new Date().toISOString(),
         themeId: state.themeId,
         ownerAccessPolicy: state.ownerAccessPolicy,
+        allowCustomSubjects: state.allowCustomSubjects,
         subjects: state.subjects,
         questionTypes: state.questionTypes,
         teachers: state.teachers,
@@ -4699,7 +4824,7 @@ function exportPaperAsWord() {
       a.download = `hm-paper-maker-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Local backup JSON exported.', 'success');
+      showToast('JSON backup exported.', 'success');
     }
 
     async function importPortalBackup(e) {
@@ -4708,22 +4833,21 @@ function exportPaperAsWord() {
       try {
         const text = await file.text();
         const data = JSON.parse(text);
-        if (data.themeId) { state.themeId = data.themeId; await dbSet('themeId', data.themeId); }
-        if (Array.isArray(data.subjects)) { state.subjects = data.subjects; await dbSet('subjects', data.subjects); }
-        if (Array.isArray(data.questionTypes)) { state.questionTypes = data.questionTypes; await dbSet('questionTypes', data.questionTypes); }
-        if (Array.isArray(data.teachers)) { state.teachers = data.teachers; await dbSet('teachers', data.teachers); }
-        if (Array.isArray(data.papers)) { state.papers = data.papers; await dbSet('papers', data.papers); }
-        if (Array.isArray(data.questionBank)) { state.questionBank = data.questionBank; await dbSet('questionBank', data.questionBank); }
-        showToast('Backup restored onto this device.', 'success');
+        if (data.themeId) { state.themeId = data.themeId; await dbSet('themeId', state.themeId); }
+        if (Array.isArray(data.subjects)) { state.subjects = data.subjects; await dbSet('subjects', state.subjects); }
+        if (Array.isArray(data.questionTypes)) { state.questionTypes = data.questionTypes; await dbSet('questionTypes', state.questionTypes); }
+        if (Array.isArray(data.teachers)) { state.teachers = data.teachers; await dbSet('teachers', state.teachers); }
+        if (Array.isArray(data.papers)) { state.papers = data.papers; await dbSet('papers', state.papers); }
+        if (Array.isArray(data.questionBank)) { state.questionBank = data.questionBank; await dbSet('questionBank', state.questionBank); }
+        showToast('Backup imported successfully.', 'success');
         render();
-      } catch (_) {
+      } catch (err) {
         showToast('Invalid JSON backup file.', 'error');
       }
-      e.target.value = '';
     }
 
     // =========================================================================
-    // 16. MAIN RENDER DISPATCHER
+    // 16. MAIN RENDER DISPATCHER & BOOTSTRAP
     // =========================================================================
     function render() {
       const container = document.getElementById('app-container');
@@ -4731,9 +4855,6 @@ function exportPaperAsWord() {
 
       let html = '';
       switch (state.route) {
-        case 'landing':
-          html = renderLandingPage();
-          break;
         case 'admin-auth':
           html = renderAdminAuth();
           break;
@@ -4752,13 +4873,16 @@ function exportPaperAsWord() {
         case 'paper-wizard':
           html = renderPaperWizard();
           break;
+        case 'landing':
         default:
           html = renderLandingPage();
+          break;
       }
+
       container.innerHTML = html;
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
-</html>
+</html
